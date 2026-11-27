@@ -120,12 +120,30 @@ label.tg input{width:20px;height:20px;accent-color:var(--wood2)}
 .lessons .go{flex:none}
 .warnbox{background:color-mix(in srgb,var(--warn) 14%,var(--card));border:1px solid var(--warn);border-radius:14px;padding:12px 14px;margin:10px 0;display:none}
 .warnbox.on{display:block}
-nav{position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;color:var(--mute);text-decoration:none;font-size:13px;min-height:56px}
+nav{position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;white-space:nowrap;letter-spacing:-.2px;color:var(--mute);text-decoration:none;font-size:13px;min-height:56px}
 nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav a.on{color:var(--ink);font-weight:700}
 nav a.on svg{stroke:var(--wood2)}
 @media (prefers-color-scheme:dark){nav a.on svg{stroke:#e9b48f}}
+/* songs */
+.songlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:8px;margin:8px 0}
+.song{position:relative;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:96px}
+.song b{font-size:16px}.song small{color:var(--mute);font-size:13px}.song span{font-size:13px;color:var(--ink);margin-top:4px}
+.song.on{border:2px solid var(--btn);padding:11px}
+.song .lv{align-self:flex-start;margin-top:auto;font-style:normal;font-size:12px;padding:1px 8px;border-radius:99px;color:#fff}.song .ltr{text-align:right}
+.song .lv1{background:var(--ok)}.song .lv2{background:var(--warn)}.song .lv3{background:var(--bad)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tags span{background:var(--chip);border-radius:99px;padding:3px 10px;font-size:14px}
+.minich{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.minich button{flex:none;border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:6px 4px 0;cursor:pointer;width:104px;display:flex;flex-direction:column;align-items:center}
+.minich button span{font-weight:700;font-size:15px}.minich .cd{width:96px}
+.sec{margin:10px 0}.sec.dim{opacity:.45}.sech{display:flex;gap:8px;align-items:baseline;margin-bottom:4px}
+.blocks{display:flex;gap:3px;flex-wrap:wrap}
+.blocks span{min-width:58px;background:var(--chip);border-radius:8px;padding:6px 4px;text-align:center;font-weight:700;font-size:15px;position:relative;border:1.5px solid transparent}
+.blocks span small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.blocks span.now{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--chip))}
+.player{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;display:flex;flex-direction:column;align-items:center}
+#sRiff .btn{margin:6px 0}
 /* guides */
 details.guide{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0}
 details.guide>summary{list-style:none;padding:14px 16px;font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px;min-height:56px}
@@ -388,7 +406,45 @@ figure.ill figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-heigh
 <li>אחר כך עבור ל-2 פעמות לאקורד, או העלה ב-5 BPM.</li>
 </ol></div></div></details>
 </section>
+<!-- SONGS -->
+<section class="view" id="v-songs">
+  <h2>שירים</h2>
+  <p class="sub">שירים אמיתיים, כל אחד מתרגל טכניקה אחרת. בחר שיר, למד את האקורדים והתבנית, ואז "נגן יחד": האפליקציה מקשיבה ובודקת כל החלפה.</p>
+  <div class="songlist" id="sList"></div>
+  <div class="stage" style="align-items:stretch">
+    <div id="sHead"></div>
+    <div id="sChords"></div>
+    <div id="sTech"></div>
+    <div id="sRiff"></div>
+    <div id="sPlay">
+      <h4 style="margin:12px 0 6px">מבנה השיר</h4>
+      <div class="chips" id="sSecs"></div>
+      <div id="sForm"></div>
+      <div class="player">
+        <div class="row" style="justify-content:center;gap:18px;align-items:flex-end"><span class="chname ltr" id="sNow">–</span><span class="next">הבא: <b class="ltr" id="sNext">–</b></span></div>
+        <div class="beats" id="sBeats" style="justify-content:center"></div>
+        <div id="sDiag" style="width:100%;display:flex;justify-content:center"></div>
+        <div class="msg" id="sMsg">בחר קטע וקצב, ולחץ "נגן יחד". תיבה ראשונה היא ספירה.</div>
+        <div class="bpm"><button class="sq" id="sMinus" aria-label="האט">−</button><input type="range" id="sBpm" min="40" max="180" value="60" aria-label="קצב"><button class="sq" id="sPlus" aria-label="האץ">+</button><output id="sBpmO" class="ltr">60</output></div>
+        <div class="row" style="justify-content:center"><button class="btn" id="sStart">נגן יחד</button><button class="btn ghost" id="sHear"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>השמע קטע</button></div>
+        <div class="stat"><div><small>אקורדים נקיים</small><span id="sClean">–</span></div><div><small>החלפות בזמן</small><span id="sOnTime">–</span></div></div>
+      </div>
+    </div>
+  </div>
+  <details class="guide"><summary><span class="gi">?</span>איך מנגנים את השיר</summary><div class="gbody">
+    <div id="sGuide"></div>
+    <div class="gsec"><h4>מה זה קאפו</h4><p>קאפו הוא מהדק שלוחץ את כל המיתרים בסריג אחד, ומגביה את הגיטרה. מצמידים אותו לפס הסריג שכתוב, ואז מנגנים את הצורות הרגילות. הסריגים בתרשימים נספרים מהקאפו. אין לך קאפו? נגן בלי, והשיר יישמע נכון, רק נמוך יותר מההקלטה.</p></div>
+    <div class="gsec"><h4>איך לתרגל שיר</h4><ol class="steps">
+      <li>למד כל אקורד חדש במסך האקורדים (לחיצה על התרשים).</li>
+      <li>תרגל את התבנית במסך המקצב, על אקורד אחד.</li>
+      <li>בחר קטע אחד בשיר, ונגן אותו בקצב איטי עד שרוב הקוביות ירוקות.</li>
+      <li>העלה ב-5 BPM, ורק אז עבור ל"כל השיר".</li>
+    </ol></div>
+  </div></details>
+  <p class="hint">האפליקציה מציגה אקורדים ומבנה בלבד, בלי מילים. את המילים שר מהזיכרון או מההקלטה.</p>
+</section>
 </main>
+
 
 <nav id="nav">
   <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>מסלול</a>
@@ -397,6 +453,7 @@ figure.ill figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-heigh
   <a href="#rhythm"><svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5z"/><path d="M12 17l5-9"/></svg>מקצב</a>
   <a href="#picking"><svg viewBox="0 0 24 24"><path d="M12 21c-4-3-7-7-7-11a7 7 0 0114 0c0 4-3 8-7 11z"/></svg>פריטה</a>
   <a href="#changes"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>החלפות</a>
+  <a href="#songs"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>שירים</a>
 </nav>
 
 <script>
@@ -686,7 +743,12 @@ const CH = {
   C7: { f: [-1, 3, 2, 3, 1, 0], g: [0, 3, 2, 4, 1, 0], he: 'דו 7', tip: 'C, ועוד אצבע 4 על מיתר 3 בסריג 3.' },
   B7: { f: [-1, 2, 1, 2, 0, 2], g: [0, 2, 1, 3, 0, 4], he: 'סי 7', tip: 'ארבע אצבעות ומיתר 2 פתוח. לא פורטים את מיתר 6.' },
   Cmaj7: { f: [-1, 3, 2, 0, 0, 0], g: [0, 3, 2, 0, 0, 0], he: "דו מז'ור 7", tip: 'C בלי אצבע 1. קל ויפה.' },
-  Fmaj7: { f: [-1, -1, 3, 2, 1, 0], g: [0, 0, 3, 2, 1, 0], he: "פה מז'ור 7", tip: 'F הקטן בלי הבר: מיתר 1 פתוח. דרך טובה להתחיל לפני F.' }
+  Fmaj7: { f: [-1, -1, 3, 2, 1, 0], g: [0, 0, 3, 2, 1, 0], he: "פה מז'ור 7", tip: 'F הקטן בלי הבר: מיתר 1 פתוח. דרך טובה להתחיל לפני F.' },
+  Em7: { f: [0, 2, 2, 0, 3, 3], g: [0, 1, 2, 0, 3, 4], he: 'מי מינור 7 (גרסת Wonderwall)', tip: 'אצבעות 3 ו-4 על סריג 3 במיתרים 2 ו-1, והן נשארות שם גם באקורדים הבאים של Wonderwall.' },
+  Gw: { name: 'G*', f: [3, 2, 0, 0, 3, 3], g: [2, 1, 0, 0, 3, 4], he: 'סול (גרסת Wonderwall)', tip: 'כמו Em7 של Wonderwall, רק שאצבעות 1 ו-2 עוברות למיתרים 5 ו-6. אצבעות 3 ו-4 לא זזות.' },
+  Dsus4: { f: [-1, -1, 0, 2, 3, 3], g: [0, 0, 0, 1, 3, 4], he: 'רה סאס 4', tip: 'אצבע 1 על מיתר 3 בסריג 2, ואצבעות 3 ו-4 על סריג 3. פורטים ארבעה מיתרים.' },
+  A7sus4: { f: [-1, 0, 2, 2, 3, 3], g: [0, 0, 1, 2, 3, 4], he: 'לה 7 סאס 4', tip: 'אצבעות 1 ו-2 בסריג 2 במיתרים 4 ו-3, אצבעות 3 ו-4 בסריג 3. לא פורטים את מיתר 6.' },
+  Cadd9: { f: [-1, 3, 2, 0, 3, 3], g: [0, 2, 1, 0, 3, 4], he: 'דו אד 9', tip: 'כמו C, אבל אצבעות 3 ו-4 על סריג 3 במיתרים 2 ו-1. מיתר 3 פתוח.' }
 };
 const STR_NAME = ['E', 'A', 'D', 'G', 'B', 'E']; // index 0 = string 6
 const PATTERNS = [
@@ -707,7 +769,9 @@ const PICKS = [
   { id: 'c', name: "ארפג'ו C", hold: 'C', fs: true, seq: [P(5, 3), P(3, 0), P(2, 1), P(1, 0), P(2, 1), P(3, 0)] },
   { id: 'g', name: 'בס מתחלף G', hold: 'G', fs: true, seq: [P(6, 3), P(3, 0), P(4, 0), P(2, 0), P(5, 2), P(3, 0), P(4, 0), P(2, 0)] },
   { id: 'chrom', name: 'תרגיל 1-2-3-4', fs: false, seq: chrom },
-  { id: 'ode', name: 'מנגינה: אודה לשמחה', fs: false, seq: ODE }
+  { id: 'ode', name: 'מנגינה: אודה לשמחה', fs: false, seq: ODE },
+  { id: 'sna', name: 'Seven Nation Army', fs: false, seq: [P(5, 7), P(5, 7), P(5, 10), P(5, 7), P(5, 5), P(5, 3), P(5, 2)] },
+  { id: 'sna2', name: 'Seven Nation Army: וריאציה', fs: false, seq: [P(5, 7), P(5, 7), P(5, 10), P(5, 7), P(5, 5), P(5, 3), P(5, 5), P(5, 3), P(5, 2)] }
 ];
 const PROGS = [
   { id: 'ea', ch: ['Em', 'Am'] },
@@ -887,7 +951,7 @@ function chordFeedback(r, name) {
     if (s.fret === 0) items.push(`מיתר ${s.string} (פתוח) לא נשמע. כנראה אצבע ממיתר סמוך נוגעת בו. עמוד על קצות האצבעות, בקשת.`);
     else items.push(`מיתר ${s.string} לא נשמע טוב. לחץ חזק יותר עם אצבע ${c.g[i]}, קרוב לפס הסריג (לא באמצע המשבצת).`);
   });
-  r.extras.slice(0, 2).forEach(m => items.push(`שומע גם את התו ${N(m)}, שלא שייך ל-${name}. אולי אחת האצבעות זזה.`));
+  r.extras.slice(0, 2).forEach(m => items.push(`שומע גם את התו ${N(m)}, שלא שייך ל-${c.name || name}. אולי אחת האצבעות זזה.`));
   const tune = Math.abs(r.tuneCents) > 18 ? `הגיטרה נשמעת ${r.tuneCents > 0 ? 'גבוהה' : 'נמוכה'} בכ-${Math.round(Math.abs(r.tuneCents))} סנט. כדאי לכוון.` : '';
   if (!items.length) return { cls: 'ok', title: 'נקי! כל המיתרים נשמעים', items: tune ? [tune] : [] };
   if (tune) items.push(tune);
@@ -968,8 +1032,8 @@ function tunerBlock() {
 // ---------------- CHORDS ----------------
 const C = { cur: store.get('chord', 'Em'), listening: false, busy: false, streak: 0, clean: 0, fb: null };
 function chordRender() {
-  $('chChips').innerHTML = Object.keys(CH).map(k => `<button class="chip ${k === C.cur ? 'on' : ''}" data-c="${k}">${k}</button>`).join('');
-  $('chName').textContent = C.cur; $('chHe').textContent = CH[C.cur].he; $('chTip').textContent = CH[C.cur].tip;
+  $('chChips').innerHTML = Object.keys(CH).map(k => `<button class="chip ${k === C.cur ? 'on' : ''}" data-c="${k}">${CH[k].name || k}</button>`).join('');
+  $('chName').textContent = CH[C.cur].name || C.cur; $('chHe').textContent = CH[C.cur].he; $('chTip').textContent = CH[C.cur].tip;
   $('chDiag').innerHTML = chordSVG(C.cur, C.fb);
   $('chStreak').textContent = C.streak; $('chClean').textContent = C.clean;
   gChord();
@@ -1453,6 +1517,8 @@ const PICK_INFO = {
   c: 'החזק C. הבס הוא מיתר 5 (לא 6!). האגודל על מיתר 5, ואז i, m, a ובחזרה m, i. שים לב שאצבע 3 לא נוגעת במיתר 4.',
   g: 'בס מתחלף, הבסיס לסגנון טראוויס: האגודל קופץ בין מיתר 6 למיתר 4, ואחר כך בין 5 ל-4, וביניהם i ו-m על מיתרים 3 ו-2. האגודל שומר על דופק קבוע כמו מטרונום.',
   chrom: 'אצבע אחת לכל סריג: אצבע 1 לסריג 1, אצבע 2 לסריג 2, וכך הלאה. נגן עם מפרט, למטה-למעלה לסירוגין. שמור על האצבעות קרובות למיתרים. התרגיל בונה כוח ועצמאות לאצבעות.',
+  sna: 'הריף המפורסם, כולו על מיתר 5. סריג 7 באצבע 1 וסריג 10 באצבע 4, ואז היד זזה אחורה לסריגים 5, 3, 2. כל תו במכה למטה עם המפרט.',
+  sna2: 'הווריאציה מהפזמון: אחרי סריג 3 קופצים רגע לסריג 5, חוזרים ל-3 ומסיימים ב-2.',
   ode: 'בטהובן, על מיתרים 1 ו-2 בלבד. סריג 1 = אצבע 1, סריג 3 = אצבע 3. נגן עם מפרט, מכה למטה על כל תו, או עם i ו-m לסירוגין.'
 };
 function gChord() {
@@ -1488,6 +1554,239 @@ function initGuides() {
   $('gPFigs').innerHTML = fig(pimaSVG(), 'האגודל (p) דוחף כלפי מטה, לכיוון הרצפה, על מיתרים 6–4. האצבעות i, m, a מושכות כלפי מעלה, לתוך כף היד, על מיתרים 3, 2, 1.');
   $('gRStrum').innerHTML = fig(strumSVG('Em'), 'מכה למטה עוברת על כל מיתרי האקורד. מכה למעלה קלה יותר, וזה בסדר אם היא תופסת רק 3–4 מיתרים דקים.');
 }
+
+// ---------------- SONGS ----------------
+const cn = k => (CH[k] && CH[k].name) || k;
+const SONGS = [
+  { id: 'tlb', t: 'Three Little Birds', a: 'Bob Marley', capo: 0, lvl: 1, tech: 'אוף-ביט של רגאיי', bpm0: 60, bpm1: 76, beats: 4, mode: 'strum',
+    strum: '-U-U-U-U', fig: 'motion',
+    secs: [{ n: 'פזמון', r: 2, ev: [['A', 8], ['D', 4], ['A', 4]] }, { n: 'בית', r: 1, ev: [['A', 4], ['E', 4], ['A', 4], ['D', 4], ['A', 4], ['E', 4], ['D', 4], ['A', 4]] }],
+    guide: ['רק מכות למעלה, קצרות וחדות, על ה"ו" שבין הפעמות. על הפעמות עצמן היד יורדת באוויר.', 'מיד אחרי כל מכה הרפה מעט את הלחץ של יד שמאל, בלי להרים את האצבעות. הצליל נקטע, וזה ה"צ\'יק" של הרגאיי.', 'ב-D לא פורטים את מיתר 6. במכה למעלה זה קורה לבד.', 'בהשתקה שבין המכות יש זמן להחליף אקורד. נצל אותו.'] },
+  { id: 'riptide', t: 'Riptide', a: 'Vance Joy', capo: 1, lvl: 1, tech: 'תבנית הפופ', bpm0: 70, bpm1: 102, beats: 4, mode: 'strum',
+    strum: 'D-DU-UDU', fig: 'motion',
+    secs: [{ n: 'בית ופזמון', r: 4, ev: [['Am', 2], ['G', 2], ['C', 4]] }, { n: 'גשר', r: 1, ev: [['Am', 4], ['G', 4], ['C', 4], ['Fmaj7', 4]] }],
+    guide: ['התבנית היא תבנית הפופ, שנקראת באנגלית Island strum. כל השיר כמעט רק Am, G ו-C. ל-Am ול-G יש חצי תיבה לכל אחד, ול-C תיבה שלמה.', 'בתבנית הזו ב-3 היד יורדת באוויר בלי לגעת, וממשיכה מיד למכה למעלה.', 'החלפה מהירה Am ← G: אצבע 2 יכולה לעבור ישר ממיתר 4 למיתר 5. תרגל את המעבר לבד, לאט.', 'בגשר מופיע Fmaj7: זה F בלי בר, ומיתר 1 פתוח.', 'המבנה כאן מפושט. האזן לשיר כדי לדייק את מספר החזרות.'] },
+  { id: 'sbm', t: 'Stand By Me', a: 'Ben E. King', capo: 2, lvl: 1, tech: 'בס מתחלף ומכה ("בום-צ\'יק")', bpm0: 70, bpm1: 120, beats: 4, mode: 'strum',
+    strum: 'D-DU-UDU', fig: 'boom',
+    secs: [{ n: 'כל השיר', r: 2, ev: [['G', 8], ['Em', 8], ['C', 4], ['D', 4], ['G', 8]] }],
+    guide: ['אותה התקדמות חוזרת לאורך כל השיר: G, Em, C, D ושוב G.', 'שלב 1: תבנית הפופ על כל תיבה.', 'שלב 2, "בום-צ\'יק": בפעמה 1 פורטים רק את הבס, בפעמה 2 מכה קצרה על המיתרים הדקים, בפעמה 3 בס אחר, ובפעמה 4 עוד מכה.', 'הבס לכל אקורד: ב-G מיתר 6 ואז 4. ב-Em מיתר 6 ואז 4. ב-C מיתר 5 ואז 4. ב-D מיתר 4 ואז 3.'] },
+  { id: 'sna', t: 'Seven Nation Army', a: 'The White Stripes', capo: 0, lvl: 1, tech: 'ריף של תווים בודדים', bpm0: 0, bpm1: 0, beats: 4, mode: 'riff',
+    riffs: [{ n: 'הריף הראשי', ex: 'sna', seq: [[5, 7], [5, 7], [5, 10], [5, 7], [5, 5], [5, 3], [5, 2]] }, { n: 'וריאציה (בפזמון)', ex: 'sna2', seq: [[5, 7], [5, 7], [5, 10], [5, 7], [5, 5], [5, 3], [5, 5], [5, 3], [5, 2]] }],
+    secs: [],
+    guide: ['כל הריף על מיתר אחד: מיתר 5 (A). המספרים הם סריגים.', 'סריג 7 באצבע 1 וסריג 10 באצבע 4. אחר כך היד זזה אחורה: סריג 5 באצבע 3, סריג 3 באצבע 1, ובסריג 2 מחליקים את אצבע 1 סריג אחד אחורה.', 'פרוט כל תו במכה למטה עם המפרט. את שאר המיתרים אפשר להשתיק בעדינות בכרית של יד ימין.', 'שני התווים הראשונים זהים: השאר את האצבע במקום ופרוט פעמיים.'] },
+  { id: 'perfect', t: 'Perfect', a: 'Ed Sheeran', capo: 1, lvl: 2, tech: 'מקצב משולש (6/8)', bpm0: 50, bpm1: 64, beats: 4, mode: 'strum',
+    strum: 'DDUDDU', fig: 'six',
+    secs: [{ n: 'בית', r: 2, ev: [['G', 4], ['Em', 4], ['C', 4], ['D', 4]] }, { n: 'פזמון', r: 1, ev: [['Em', 2], ['C', 2], ['G', 2], ['D', 2], ['Em', 2], ['C', 2], ['G', 2], ['D', 2], ['G', 1], ['D', 1], ['Em', 1], ['D', 1], ['C', 2], ['D', 2], ['G', 4]] }],
+    guide: ['כל פעמה מתחלקת לשלוש. ספור "1-2-3 4-5-6" והדגש את 1 ואת 4. הקליק כאן מכה על כל שלישייה.', 'התבנית ↓ ↓ ↑ ↓ ↓ ↑ חוזרת פעמיים בכל אקורד של הבית.', 'בסוף הפזמון האקורדים מתחלפים כל פעמה: G, D, Em, D. תרגל את הקטע הזה לבד, לאט.', 'Em ל-G: אצבעות 1 ו-2 פשוט זזות מיתר אחד למעלה, ואצבע 3 נכנסת על מיתר 1.'] },
+  { id: 'lhg', t: 'Let Her Go', a: 'Passenger', capo: 7, lvl: 2, tech: 'פריטה באצבעות', bpm0: 50, bpm1: 75, beats: 4, mode: 'pick',
+    fig: 'pima',
+    secs: [{ n: 'בית', r: 1, ev: [['Am', 4], ['F', 4], ['G', 4], ['Em', 4], ['Am', 4], ['F', 4], ['G', 8]] }, { n: 'פזמון', r: 1, ev: [['F', 4], ['C', 4], ['G', 4], ['Am', 4], ['F', 4], ['C', 4], ['G', 8]] }],
+    guide: ['קאפו בסריג 7. זה הרבה, וזה בסדר: המיתרים קצרים והצורות נשארות רגילות.', 'דפוס הפריטה בכל תיבה: p i m a m i m i. האגודל פורט את הבס של האקורד, והאצבעות את מיתרים 3, 2, 1.', 'הבס לכל אקורד: ב-Am מיתר 5, ב-F מיתר 4, ב-G מיתר 6, ב-Em מיתר 6, ב-C מיתר 5.', 'כאן האפליקציה בודקת את סוף כל תיבה: האם כל צלילי האקורד צלצלו. לכן חשוב להשאיר את יד שמאל לחוצה עד ההחלפה.'] },
+  { id: 'ww', t: 'Wonderwall', a: 'Oasis', capo: 2, lvl: 2, tech: 'אצבעות עוגן', bpm0: 60, bpm1: 87, beats: 4, mode: 'strum',
+    strum: 'D-DU-UDU', fig: 'motion',
+    secs: [{ n: 'בית', r: 4, ev: [['Em7', 2], ['Gw', 2], ['Dsus4', 2], ['A7sus4', 2]] }, { n: 'לפני הפזמון', r: 1, ev: [['Cadd9', 2], ['Dsus4', 2], ['Em7', 4], ['Cadd9', 2], ['Dsus4', 2], ['Em7', 4], ['Cadd9', 2], ['Dsus4', 2], ['Gw', 2], ['Em7', 2], ['A7sus4', 8]] }, { n: 'פזמון', r: 4, ev: [['Cadd9', 2], ['Em7', 2], ['Gw', 2], ['Em7', 2]] }],
+    guide: ['הסוד של השיר: אצבעות 3 ו-4 נשארות כל הזמן על סריג 3, במיתרים 2 ו-1. רק אצבעות 1 ו-2 זזות.', 'בהקלטה הפריטה צפופה, בשש-עשריות. התחל בתבנית הפופ, וכשההחלפות זורמות הוסף מכות קטנות באמצע.', 'המבנה כאן מפושט: כל אקורד בבית מקבל 2 פעמות.', 'ה-G של השיר שונה מ-G הרגיל: שתי האצבעות העליונות על מיתרים 2 ו-1. הוא מסומן G*.'] },
+  { id: 'iss', t: "I'm Still Standing", a: 'Elton John', capo: 1, lvl: 3, tech: 'מקצב פופ חזק והחלפות מהירות', bpm0: 80, bpm1: 140, beats: 4, mode: 'strum',
+    strum: 'DUDUDUDU', fig: 'motion',
+    secs: [{ n: 'פתיחה (הריף)', r: 2, ev: [['Am', 4], ['Dm', 4], ['E', 4], ['F', 2], ['G', 2]] }, { n: 'פזמון', r: 1, ev: [['Am', 4], ['Em', 4], ['Dm', 4], ['F', 2], ['G', 2], ['Am', 4], ['Em', 4], ['Dm', 4], ['E', 4]] }, { n: 'סוף הפזמון', r: 2, ev: [['Am', 4], ['Dm', 4], ['E', 4], ['F', 2], ['G', 2]] }],
+    guide: ['זו גרסה מקוצרת: הפתיחה והפזמון. הבתים עוברים לאקורדים A, D ו-F#m, ונשאיר אותם לשלב הבא.', 'שמיניות חזקות ואחידות. הדגש את 2 ואת 4: זה נותן לשיר את הדחיפה.', 'F ו-G מקבלים חצי תיבה כל אחד, וזו ההחלפה הכי מהירה בשיר. התכונן ל-G כבר בזמן שאתה מנגן F.', 'Am ל-Dm: אצבע 1 נשארת בסריג 1 ועוברת ממיתר 2 למיתר 1. אצבעות 2 ו-3 עוברות יחד.'] }
+];
+const LVL = ['', 'קל', 'בינוני', 'מאתגר'];
+const S = { song: SONGS[0], sec: -1, bpm: 60, running: false, tl: [], total: 0, res: {}, raf: 0, last: -1, fb: null, shown: null, evIdx: -1 };
+const capFrets = ch => CH[ch].f.map(f => f < 0 ? f : f + S.song.capo);
+function sTimeline() {
+  const out = [], secs = S.sec < 0 ? S.song.secs.map((_, i) => i) : [S.sec];
+  let b = 0;
+  secs.forEach(si => { const sec = S.song.secs[si]; for (let r = 0; r < sec.r; r++) sec.ev.forEach(([ch, beats], ei) => { out.push({ ch, beats, start: b, si, ei }); b += beats; }); });
+  S.tl = out; S.total = b;
+}
+function boomSVG() {
+  let s = '';
+  for (let k = 0; k < 6; k++) { const y = 26 + k * 22; s += `<line class="st" x1="40" x2="300" y1="${y}" y2="${y}" stroke-width="${3 - k * 0.4}"/><text class="tm" x="18" y="${y + 5}" text-anchor="middle">${6 - k}</text>`; }
+  const col = i => 75 + i * 62, lab = ['1', '2', '3', '4'];
+  s += `<circle class="num" cx="${col(0)}" cy="26" r="12"/><text class="nt" x="${col(0)}" y="31">3</text>`;
+  s += `<circle class="num" cx="${col(2)}" cy="70" r="12"/><text class="nt" x="${col(2)}" y="75">0</text>`;
+  [1, 3].forEach(i => { s += `<line class="arw" x1="${col(i)}" x2="${col(i)}" y1="62" y2="140" marker-end="url(#ahR)"/>`; });
+  lab.forEach((l, i) => { s += `<text class="tx" x="${col(i)}" y="172" text-anchor="middle" style="font-size:18px">${l}</text>`; });
+  s += `<text class="tm" x="${col(0)}" y="192" text-anchor="middle">בס</text><text class="tm" x="${col(1)}" y="192" text-anchor="middle">מכה</text><text class="tm" x="${col(2)}" y="192" text-anchor="middle">בס אחר</text><text class="tm" x="${col(3)}" y="192" text-anchor="middle">מכה</text>`;
+  return svgWrap('0 0 320 200', s, 'בום-צ\'יק על G');
+}
+function sixSVG(p) {
+  const N = p.length, W = 30 + N * 50;
+  let s = '';
+  p.split('').forEach((c, i) => {
+    const x = 30 + i * 50 + 10, down = c === 'D', acc = i === 0 || i === 3;
+    s += `<line class="arw" x1="${x}" x2="${x}" y1="${down ? 24 : 104}" y2="${down ? 96 : 32}" marker-end="url(#ahR)" style="stroke-width:${acc ? 5 : 3}"/>`;
+    s += `<text class="${acc ? 'tx' : 'tm'}" x="${x}" y="140" text-anchor="middle" style="font-size:${acc ? 22 : 18}px">${i + 1}</text>`;
+  });
+  return svgWrap(`0 0 ${W} 152`, s, 'פריטה ב-6/8');
+}
+function tabSVG(seq, labels) {
+  const cw = 40, W = 40 + seq.length * cw, rowH = 22, top = 16;
+  let s = '';
+  for (let r = 0; r < 6; r++) { const y = top + r * rowH; s += `<line class="st" x1="26" x2="${W - 6}" y1="${y}" y2="${y}" stroke-width="${1 + r * 0.35}"/><text class="tm" x="12" y="${y + 5}" text-anchor="middle">${'eBGDAE'[r]}</text>`; }
+  seq.forEach((n, k) => {
+    const x = 40 + k * cw + cw / 2 - 6, y = top + (n[0] - 1) * rowH;
+    s += `<circle class="btnk" cx="${x}" cy="${y}" r="10"/><text class="tx" x="${x}" y="${y + 5}" text-anchor="middle">${n[1]}</text>`;
+    if (labels) s += `<text class="tm" x="${x}" y="${top + 6 * rowH + 10}" text-anchor="middle" style="font-size:15px">${labels[k]}</text>`;
+  });
+  return svgWrap(`0 0 ${W} ${top + 6 * rowH + (labels ? 22 : 4)}`, s, 'טאב');
+}
+function pimaSeq(ch) {
+  const f = CH[ch].f, bassI = f.findIndex(x => x >= 0);
+  const at = s => [s, Math.max(0, f[6 - s])];
+  return [[6 - bassI, f[bassI]], at(3), at(2), at(1), at(2), at(3), at(2), at(3)];
+}
+function sFig() {
+  const g = S.song;
+  if (g.fig === 'motion') return fig(motionSVG({ p: g.strum }), 'התבנית לכל תיבה. חץ אדום = פורטים, חץ אפור מקווקו = היד עוברת באוויר.');
+  if (g.fig === 'six') return fig(sixSVG(g.strum), 'חצי תיבה: שש פריטות, הדגשה על 1 ועל 4 (החצים העבים). חוזרים פעמיים בכל תיבה.');
+  if (g.fig === 'boom') return fig(boomSVG(), 'בום-צ\'יק על G: בס במיתר 6 (סריג 3), מכה, בס במיתר 4 (פתוח), מכה.') + fig(motionSVG({ p: g.strum }), 'או תבנית הפופ, לגרסה המלאה יותר.');
+  if (g.fig === 'pima') return fig(tabSVG(pimaSeq('Am'), 'pimamimi'.split('')), 'דפוס הפריטה על Am (סריגים לפי הקאפו). באקורדים האחרים האגודל עובר למיתר הבס של האקורד.');
+  if (g.mode === 'riff') return g.riffs.map(r => fig(tabSVG(r.seq), esc(r.n))).join('');
+  return '';
+}
+function sList() {
+  $('sList').innerHTML = SONGS.map(g => `<button class="song ${g === S.song ? 'on' : ''}" data-s="${g.id}"><b class="ltr">${esc(g.t)}</b><small class="ltr">${esc(g.a)}</small><span>${esc(g.tech)}</span><i class="lv lv${g.lvl}">${LVL[g.lvl]}</i></button>`).join('');
+}
+function sRender() {
+  const g = S.song;
+  sList();
+  const tags = [g.capo ? `קאפו בסריג ${g.capo}` : 'בלי קאפו', LVL[g.lvl], g.bpm0 ? `התחל ב-${g.bpm0} BPM` : 'בקצב שלך'];
+  $('sHead').innerHTML = `<h3 class="ltr" style="font-size:26px;margin:0">${esc(g.t)}</h3><div class="hint ltr">${esc(g.a)}</div><div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div><p style="margin:8px 0 0"><b>מתרגל:</b> ${esc(g.tech)}</p>`;
+  const chords = [...new Set(g.secs.flatMap(s => s.ev.map(e => e[0])))];
+  $('sChords').innerHTML = chords.length ? `<h4 style="margin:12px 0 4px">האקורדים בשיר <span class="hint" style="font-weight:400">(לחיצה פותחת תרגול)</span></h4><div class="minich ltr">${chords.map(k => `<button data-k="${k}" aria-label="תרגל ${esc(cn(k))}"><span>${esc(cn(k))}</span>${chordSVG(k, null)}</button>`).join('')}</div>` : '';
+  $('sTech').innerHTML = `<h4 style="margin:12px 0 4px">${g.mode === 'riff' ? 'הריף' : g.mode === 'pick' ? 'דפוס הפריטה' : 'תבנית הפריטה'}</h4><div class="figs">${sFig()}</div>`;
+  $('sGuide').innerHTML = `<ul class="steps">${lis(g.guide.map(esc))}</ul>`;
+  const riff = g.mode === 'riff';
+  $('sPlay').style.display = riff ? 'none' : '';
+  $('sRiff').style.display = riff ? '' : 'none';
+  if (riff) $('sRiff').innerHTML = g.riffs.map(r => `<button class="btn" data-ex="${r.ex}">תרגל: ${esc(r.n)}</button>`).join(' ') + '<p class="hint">הכפתור פותח את מסך הפריטה. האפליקציה מחכה לכל תו ובודקת אותו.</p>';
+  else { sSecs(); sForm(); sIdle(); }
+}
+function sSecs() { $('sSecs').innerHTML = [`<button class="chip ${S.sec < 0 ? 'on' : ''}" data-i="-1">כל השיר</button>`].concat(S.song.secs.map((s, i) => `<button class="chip ${S.sec === i ? 'on' : ''}" data-i="${i}">${esc(s.n)}</button>`)).join(''); }
+function sForm() {
+  $('sForm').innerHTML = S.song.secs.map((s, si) => `<div class="sec ${S.sec >= 0 && S.sec !== si ? 'dim' : ''}"><div class="sech"><b>${esc(s.n)}</b>${s.r > 1 ? `<span class="hint">×${s.r}</span>` : ''}</div><div class="blocks ltr">${s.ev.map(([ch, b], ei) => `<span id="sb-${si}-${ei}" style="flex:${b}">${esc(cn(ch))}<small>${b}</small></span>`).join('')}</div></div>`).join('') + '<p class="hint" style="margin:4px 0 0">המספר הקטן = כמה פעמות לכל אקורד.</p>';
+}
+function sSetBpm(v) { S.bpm = Math.max(40, Math.min(180, v)); $('sBpm').value = S.bpm; $('sBpmO').textContent = S.bpm; }
+function sMsg(t, cls = '') { const m = $('sMsg'); m.textContent = t; m.className = 'msg ' + cls; }
+function sShow(name, next, fb) {
+  $('sNow').textContent = cn(name); $('sNext').textContent = next ? cn(next) : '–';
+  const key = name + (fb ? fb.id : '');
+  if (S.shown !== key) { $('sDiag').innerHTML = chordSVG(name, fb); S.shown = key; }
+}
+function sIdle() { sTimeline(); const t = S.tl; if (t.length) sShow(t[0].ch, t[1] && t[1].ch, null); $('sBeats').innerHTML = Array.from({ length: S.song.beats }, () => '<i></i>').join(''); sStats(); }
+function sStop() { S.running = false; Metro.stop(); cancelAnimationFrame(S.raf); AE.handler = null; $('sStart').textContent = 'נגן יחד'; $('sStart').classList.remove('live'); document.querySelectorAll('.blocks span.now').forEach(e => e.classList.remove('now')); }
+function sStats() {
+  const b = Object.values(S.res).filter(x => x.done);
+  $('sClean').textContent = b.length ? Math.round(100 * b.filter(x => x.clean).length / b.length) + '%' : '–';
+  $('sOnTime').textContent = S.song.mode === 'pick' ? '–' : b.length ? Math.round(100 * b.filter(x => x.off !== null && Math.abs(x.off) < 150).length / b.length) + '%' : '–';
+}
+const beatDur = () => 60 / S.bpm;
+function sAnalyze(x, ch) {
+  const r = DSP.analyzeChord(x, AE.sr, { frets: capFrets(ch) });
+  r.strings.forEach(s => { if (s.fret >= 0) s.fret -= S.song.capo; });
+  return r;
+}
+function sColor(key) {
+  const x = S.res[key]; if (!x || !x.done) return;
+  const el = $(`sb-${x.si}-${x.ei}`); if (!el) return;
+  const col = !x.clean ? 'var(--bad)' : (S.song.mode !== 'pick' && (x.off === null || Math.abs(x.off) >= 150)) ? 'var(--warn)' : 'var(--ok)';
+  el.style.boxShadow = `inset 0 -5px 0 ${col}`;
+}
+function sLocate(pb) { // pb: position in beats after count-in
+  const loop = Math.floor(pb / S.total), p = pb - loop * S.total;
+  let k = S.tl.findIndex(e => p >= e.start && p < e.start + e.beats); if (k < 0) k = S.tl.length - 1;
+  return { loop, p, k, key: loop * 10000 + k };
+}
+function sOnset(idx) {
+  const bd = beatDur(), t = idxTime(idx) - latency(), early = 0.25 / bd;
+  const pb = (t - Metro.t0) / bd - S.song.beats + early; if (pb < 0) return;
+  const L = sLocate(pb), ev = S.tl[L.k];
+  const r0 = S.res[L.key] || (S.res[L.key] = { si: ev.si, ei: ev.ei, ch: ev.ch, off: null, clean: false, done: false, tried: 0 });
+  if (r0.off === null) r0.off = (L.p - early - ev.start) * bd * 1000;
+  if (r0.tried >= 2) return; r0.tried++;
+  const win = Math.min(0.5, ev.beats * bd - 0.08);
+  waitFor(idx + (win + 0.06) * AE.sr, () => {
+    const x = getSamples(idx + 0.05 * AE.sr, win * AE.sr); if (!x || !S.running) return;
+    const r = sAnalyze(x, ev.ch); if (!r.loud) return;
+    r.id = idx; if (r.clean) r0.clean = true;
+    S.fb = { key: L.key, r };
+    const f = chordFeedback(r, ev.ch), nm = cn(ev.ch);
+    if (f.cls === 'ok') sMsg(Math.abs(r0.off) > 150 ? `${nm} נקי, אבל ${r0.off > 0 ? 'מאחר' : 'מוקדם'} ב-${Math.round(Math.abs(r0.off))} מ"ש.` : `${nm} נקי ובזמן!`, Math.abs(r0.off) > 150 ? '' : 'ok');
+    else sMsg(f.items[0] || f.title, 'bad');
+  });
+}
+function sBarCheck(L, ev) { // pick mode: check the ringing chord at the end of the event
+  const bd = beatDur(), tEnd = Metro.t0 + (S.song.beats + L.loop * S.total + ev.start + ev.beats) * bd + latency();
+  const iEnd = timeIdx(tEnd), win = Math.min(0.6, ev.beats * bd * 0.6);
+  const r0 = S.res[L.key] || (S.res[L.key] = { si: ev.si, ei: ev.ei, ch: ev.ch, off: 0, clean: false, done: false, tried: 1 });
+  waitFor(iEnd, () => {
+    const x = getSamples(iEnd - win * AE.sr, win * AE.sr); if (!x || !S.running) return;
+    const r = sAnalyze(x, ev.ch); r.id = iEnd;
+    r0.done = true; r0.clean = r.clean;
+    S.fb = { key: L.key, r };
+    const f = chordFeedback(r, ev.ch);
+    sMsg(f.cls === 'ok' ? `${cn(ev.ch)}: כל הצלילים צלצלו!` : (f.items[0] || f.title), f.cls === 'ok' ? 'ok' : 'bad');
+    sColor(L.key); sStats();
+  });
+}
+function sLoop() {
+  if (!S.running) return;
+  S.raf = requestAnimationFrame(sLoop);
+  const bd = beatDur(), now = AE.ctx.currentTime - outLat(), raw = (now - Metro.t0) / bd;
+  if (raw < 0) return;
+  const beat = Math.floor(raw) % S.song.beats;
+  $('sBeats').innerHTML = Array.from({ length: S.song.beats }, (_, i) => `<i class="${i === beat ? 'on' : ''}"></i>`).join('');
+  const pb = raw - S.song.beats;
+  if (pb < 0) { $('sNow').textContent = String(Math.floor(raw) + 1); $('sNext').textContent = cn(S.tl[0].ch); return; }
+  const L = sLocate(pb), ev = S.tl[L.k], nx = S.tl[(L.k + 1) % S.tl.length];
+  sShow(ev.ch, nx.ch, S.fb && S.fb.key === L.key ? S.fb.r : null);
+  if (L.key !== S.last) {
+    if (S.last >= 0) {
+      const lk = S.last % 10000, ll = Math.floor(S.last / 10000), pev = S.tl[lk];
+      if (S.song.mode === 'pick') sBarCheck({ key: S.last, loop: ll }, pev);
+      else { const r0 = S.res[S.last] || (S.res[S.last] = { si: pev.si, ei: pev.ei, ch: pev.ch, off: null, clean: false, tried: 0 }); r0.done = true; if (r0.off === null) sMsg(`לא שמעתי את ${cn(pev.ch)}. פרוט בכל החלפת אקורד.`, 'bad'); sColor(S.last); sStats(); }
+    }
+    document.querySelectorAll('.blocks span.now').forEach(e => e.classList.remove('now'));
+    const el = $(`sb-${ev.si}-${ev.ei}`); if (el) { el.classList.add('now'); el.style.boxShadow = ''; }
+    S.last = L.key;
+  }
+}
+$('sList').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; sStop(); S.song = SONGS.find(g => g.id === b.dataset.s); S.sec = -1; S.res = {}; S.fb = null; if (S.song.bpm0) sSetBpm(S.song.bpm0); store.set('song', S.song.id); sRender(); };
+$('sSecs').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; sStop(); S.sec = +b.dataset.i; S.res = {}; sSecs(); sForm(); sIdle(); };
+$('sChords').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; preset = { chord: b.dataset.k }; location.hash = '#chords'; };
+$('sRiff').onclick = e => { const b = e.target.closest('[data-ex]'); if (!b) return; preset = { ex: b.dataset.ex }; location.hash = '#picking'; };
+$('sBpm').oninput = e => { sSetBpm(+e.target.value); sStop(); };
+$('sMinus').onclick = () => { sSetBpm(S.bpm - 5); sStop(); };
+$('sPlus').onclick = () => { sSetBpm(S.bpm + 5); sStop(); };
+$('sHear').onclick = () => {
+  const sec = S.song.secs[S.sec < 0 ? 0 : S.sec], bd = beatDur(), cap = S.song.capo, list = [];
+  let b = 0;
+  sec.ev.forEach(([ch, beats]) => {
+    if (S.song.mode === 'pick') {
+      const seq = pimaSeq(ch);
+      for (let k = 0; k < beats * 2; k++) { const [st, fr] = seq[k % 8]; list.push({ m: DSP.OPEN[6 - st] + fr + cap, t: (b + k / 2) * bd }); }
+    } else for (let k = 0; k < beats; k += Math.min(2, beats)) strumNotes(ch).forEach(n => list.push({ m: n.m + cap, t: (b + k) * bd + n.t }));
+    b += beats;
+  });
+  playNotes(list, b * bd);
+};
+$('sStart').onclick = async () => {
+  if (S.running) { sStop(); return; }
+  if (!(await startMic(!$('rPhones').checked))) return;
+  sTimeline(); S.running = true; S.res = {}; S.last = -1; S.fb = null; S.shown = null;
+  document.querySelectorAll('.blocks span').forEach(e => { e.style.boxShadow = ''; });
+  $('sStart').textContent = 'עצור'; $('sStart').classList.add('live');
+  Metro.start(S.bpm, 1, S.song.beats, true);
+  sMsg(S.song.mode === 'pick' ? 'ספירה… התחל לפרוט בתיבה הבאה' : 'ספירה… פרוט בכל החלפת אקורד');
+  AE.handler = S.song.mode === 'pick' ? {} : { onOnset: sOnset };
+  S.raf = requestAnimationFrame(sLoop);
+};
+VIEWS.songs = {
+  enter() { const id = store.get('song', null); if (id && !S.running) { const g = SONGS.find(x => x.id === id); if (g && g !== S.song) { S.song = g; } } if (S.song.bpm0 && !S.bpmSet) { sSetBpm(S.song.bpm0); S.bpmSet = true; } sRender(); },
+  leave() { sStop(); }
+};
 
 initGuides();
 addEventListener('hashchange', route);
