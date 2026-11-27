@@ -144,6 +144,11 @@ nav a.on svg{stroke:var(--wood2)}
 .blocks span.now{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--chip))}
 .player{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;display:flex;flex-direction:column;align-items:center}
 #sRiff .btn{margin:6px 0}
+.blocks span{cursor:pointer}.blocks span.out{opacity:.35}.blocks span.sel{border-color:var(--btn);border-style:dashed}
+.loopbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:color-mix(in srgb,var(--btn) 10%,var(--chip));border-radius:12px;padding:8px 12px;margin:8px 0}
+.ctl{display:flex;gap:10px;align-items:center;width:100%;margin:6px 0;flex-wrap:wrap}.ctl>span{font-weight:500;min-width:3em}
+.spot{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:#1db954;color:#0b2414;border-radius:999px;padding:10px 16px;min-height:44px;font-weight:700;text-decoration:none}
+.spot svg{width:22px;height:22px;fill:#0b2414;stroke:#1db954;stroke-width:1.8;stroke-linecap:round}.spot svg path{fill:none}
 /* guides */
 details.guide{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0}
 details.guide>summary{list-style:none;padding:14px 16px;font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px;min-height:56px}
@@ -419,12 +424,16 @@ figure.ill figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-heigh
     <div id="sPlay">
       <h4 style="margin:12px 0 6px">מבנה השיר</h4>
       <div class="chips" id="sSecs"></div>
+      <div class="loopbar" id="sLoop" style="display:none"></div>
       <div id="sForm"></div>
       <div class="player">
         <div class="row" style="justify-content:center;gap:18px;align-items:flex-end"><span class="chname ltr" id="sNow">–</span><span class="next">הבא: <b class="ltr" id="sNext">–</b></span></div>
         <div class="beats" id="sBeats" style="justify-content:center"></div>
         <div id="sDiag" style="width:100%;display:flex;justify-content:center"></div>
         <div class="msg" id="sMsg">בחר קטע וקצב, ולחץ "נגן יחד". תיבה ראשונה היא ספירה.</div>
+        <div class="ctl"><span>קצב</span><div class="chips" id="sSpeed"></div></div>
+        <div class="ctl"><span>ליווי</span><div class="chips" id="sAcc"></div></div>
+        <label class="tg"><input type="checkbox" id="sPhones"> יש לי אוזניות</label>
         <div class="bpm"><button class="sq" id="sMinus" aria-label="האט">−</button><input type="range" id="sBpm" min="40" max="180" value="60" aria-label="קצב"><button class="sq" id="sPlus" aria-label="האץ">+</button><output id="sBpmO" class="ltr">60</output></div>
         <div class="row" style="justify-content:center"><button class="btn" id="sStart">נגן יחד</button><button class="btn ghost" id="sHear"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>השמע קטע</button></div>
         <div class="stat"><div><small>אקורדים נקיים</small><span id="sClean">–</span></div><div><small>החלפות בזמן</small><span id="sOnTime">–</span></div></div>
@@ -878,7 +887,7 @@ $('micBtn').onclick = async () => { if (AE.stream) stopMic(); else await startMi
 async function playNotes(list, total) {
   const ctx = await ensureCtx(), sr = AE.sr, len = Math.round((total + 2.2) * sr);
   const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
-  for (const n of list) DSP.ksNote(n.m, sr, 2.2, 0.55, d, Math.round(n.t * sr), 0.22);
+  for (const n of list) DSP.ksNote(n.m, sr, n.d || 2.2, 0.55, d, Math.round(n.t * sr), 0.22 * (n.g || 1));
   let mx = 0; for (let i = 0; i < len; i++) mx = Math.max(mx, Math.abs(d[i]));
   if (mx > 0.85) for (let i = 0; i < len; i++) d[i] *= 0.85 / mx;
   const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start();
@@ -1592,13 +1601,74 @@ const SONGS = [
     guide: ['זו גרסה מקוצרת: הפתיחה והפזמון. הבתים עוברים לאקורדים A, D ו-F#m, ונשאיר אותם לשלב הבא.', 'שמיניות חזקות ואחידות. הדגש את 2 ואת 4: זה נותן לשיר את הדחיפה.', 'F ו-G מקבלים חצי תיבה כל אחד, וזו ההחלפה הכי מהירה בשיר. התכונן ל-G כבר בזמן שאתה מנגן F.', 'Am ל-Dm: אצבע 1 נשארת בסריג 1 ועוברת ממיתר 2 למיתר 1. אצבעות 2 ו-3 עוברות יחד.'] }
 ];
 const LVL = ['', 'קל', 'בינוני', 'מאתגר'];
-const S = { song: SONGS[0], sec: -1, bpm: 60, running: false, tl: [], total: 0, res: {}, raf: 0, last: -1, fb: null, shown: null, evIdx: -1 };
+const S = { acc: store.get('acc', 'off'), loop: null, pick: null, song: SONGS[0], sec: -1, bpm: 60, running: false, tl: [], total: 0, res: {}, raf: 0, last: -1, fb: null, shown: null, evIdx: -1 };
 const capFrets = ch => CH[ch].f.map(f => f < 0 ? f : f + S.song.capo);
 function sTimeline() {
-  const out = [], secs = S.sec < 0 ? S.song.secs.map((_, i) => i) : [S.sec];
+  const out = [];
   let b = 0;
+  if (S.loop) {
+    const sec = S.song.secs[S.loop.si];
+    for (let ei = S.loop.a; ei <= S.loop.b; ei++) { const [ch, beats] = sec.ev[ei]; out.push({ ch, beats, start: b, si: S.loop.si, ei }); b += beats; }
+    S.tl = out; S.total = b; return;
+  }
+  const secs = S.sec < 0 ? S.song.secs.map((_, i) => i) : [S.sec];
   secs.forEach(si => { const sec = S.song.secs[si]; for (let r = 0; r < sec.r; r++) sec.ev.forEach(([ch, beats], ei) => { out.push({ ch, beats, start: b, si, ei }); b += beats; }); });
   S.tl = out; S.total = b;
+}
+// ---- accompaniment ----
+const patOf = g => g.mode === 'pick' ? 'pimamimi' : g.strum;
+const slotBeats = g => (g.patBeats || g.beats) / patOf(g).length;
+function bassPair(ch) {
+  const f = CH[ch].f, i = f.findIndex(x => x >= 0), rs = 6 - i, as = rs >= 5 ? 4 : 3, af = f[6 - as];
+  return [DSP.OPEN[i] + f[i], DSP.OPEN[6 - as] + (af < 0 ? 0 : af)];
+}
+// notes for slot n (position pb beats) on chord ch: [{m, dt, g, d}]
+function slotNotes(g, ch, n, pb, mode) {
+  const cap = g.capo, pat = patOf(g), c = pat[n % pat.length], sd = slotBeats(g) * beatDur(), f = CH[ch].f, out = [];
+  if (mode === 'bass') {
+    const inBar = ((pb % g.beats) + g.beats) % g.beats, [r, a] = bassPair(ch);
+    if (Math.abs(inBar) < 1e-6) out.push({ m: r + cap, dt: 0, g: 1.1, d: g.beats / 2 * beatDur() });
+    else if (Math.abs(inBar - g.beats / 2) < 1e-6) out.push({ m: a + cap, dt: 0, g: 1, d: g.beats / 2 * beatDur() });
+    return out;
+  }
+  if (g.mode === 'pick') { const [st, fr] = pimaSeq(ch)[n % 8]; out.push({ m: DSP.OPEN[6 - st] + fr + cap, dt: 0, g: 1, d: sd * 4 }); return out; }
+  const played = f.map((x, i) => x < 0 ? null : DSP.OPEN[i] + x + cap).filter(x => x !== null);
+  if (c === 'D') played.forEach((m, k) => out.push({ m, dt: k * 0.012, g: 0.8, d: sd * 2 }));
+  else if (c === 'U') played.slice(-4).reverse().forEach((m, k) => out.push({ m, dt: k * 0.01, g: 0.5, d: sd * 2 }));
+  return out;
+}
+const ACC = { timer: null, n: 0, bufs: {} };
+function noteBuf(m) {
+  if (!ACC.bufs[m]) { const sr = AE.sr, b = AE.ctx.createBuffer(1, Math.round(2 * sr), sr); DSP.ksNote(m, sr, 2, 0.5, b.getChannelData(0), 0, 0.22); ACC.bufs[m] = b; }
+  return ACC.bufs[m];
+}
+function accSched() {
+  const g = S.song, bd = beatDur(), sb = slotBeats(g), ctx = AE.ctx;
+  for (;;) {
+    const pb = ACC.n * sb, t = Metro.t0 + (g.beats + pb) * bd;
+    if (t > ctx.currentTime + 0.15) break;
+    if (t > ctx.currentTime - 0.02) {
+      const ev = S.tl[sLocate(pb).k];
+      slotNotes(g, ev.ch, ACC.n, pb, S.acc).forEach(o => {
+        const src = ctx.createBufferSource(), gn = ctx.createGain(), t1 = t + o.dt, t2 = t1 + Math.min(1.9, o.d);
+        src.buffer = noteBuf(o.m); gn.gain.setValueAtTime(o.g, t1); gn.gain.setTargetAtTime(0, t2, 0.03);
+        src.connect(gn); gn.connect(ctx.destination); src.start(t1); src.stop(t2 + 0.15);
+      });
+    }
+    ACC.n++;
+  }
+}
+function accStart() { accStop(); if (S.acc === 'off' || S.song.mode === 'riff') return; ACC.n = 0; ACC.timer = setInterval(accSched, 25); accSched(); }
+function accStop() { clearInterval(ACC.timer); ACC.timer = null; }
+function buildNotes(evs, mode) {
+  const g = S.song, sb = slotBeats(g), bd = beatDur(), list = [];
+  let total = 0; evs.forEach(e => total += e[1]);
+  for (let n = 0; n * sb < total - 1e-6; n++) {
+    const pb = n * sb; let acc = 0, ch = evs[0][0];
+    for (const [c, b] of evs) { if (pb < acc + b - 1e-6) { ch = c; break; } acc += b; }
+    slotNotes(g, ch, n, pb, mode).forEach(o => list.push({ m: o.m, t: pb * bd + o.dt, g: o.g, d: Math.min(2, o.d + 0.1) }));
+  }
+  return { list, dur: total * bd };
 }
 function boomSVG() {
   let s = '';
@@ -1653,7 +1723,7 @@ function sRender() {
   const g = S.song;
   sList();
   const tags = [g.capo ? `קאפו בסריג ${g.capo}` : 'בלי קאפו', LVL[g.lvl], g.bpm0 ? `התחל ב-${g.bpm0} BPM` : 'בקצב שלך'];
-  $('sHead').innerHTML = `<h3 class="ltr" style="font-size:26px;margin:0">${esc(g.t)}</h3><div class="hint ltr">${esc(g.a)}</div><div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div><p style="margin:8px 0 0"><b>מתרגל:</b> ${esc(g.tech)}</p>`;
+  $('sHead').innerHTML = `<h3 class="ltr" style="font-size:26px;margin:0">${esc(g.t)}</h3><div class="hint ltr">${esc(g.a)}</div><div class="tags">${tags.map(t => `<span>${esc(t)}</span>`).join('')}</div><p style="margin:8px 0 0"><b>מתרגל:</b> ${esc(g.tech)}</p><a class="spot" href="https://open.spotify.com/search/${encodeURIComponent(g.t + ' ' + g.a)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M6.5 9.5c3.8-1.1 7.6-.8 11 1M7 12.7c3.2-.9 6.3-.6 9.2.9M7.6 15.6c2.6-.7 5-.5 7.3.7"/></svg>האזן בספוטיפיי</a>`;
   const chords = [...new Set(g.secs.flatMap(s => s.ev.map(e => e[0])))];
   $('sChords').innerHTML = chords.length ? `<h4 style="margin:12px 0 4px">האקורדים בשיר <span class="hint" style="font-weight:400">(לחיצה פותחת תרגול)</span></h4><div class="minich ltr">${chords.map(k => `<button data-k="${k}" aria-label="תרגל ${esc(cn(k))}"><span>${esc(cn(k))}</span>${chordSVG(k, null)}</button>`).join('')}</div>` : '';
   $('sTech').innerHTML = `<h4 style="margin:12px 0 4px">${g.mode === 'riff' ? 'הריף' : g.mode === 'pick' ? 'דפוס הפריטה' : 'תבנית הפריטה'}</h4><div class="figs">${sFig()}</div>`;
@@ -1664,9 +1734,16 @@ function sRender() {
   if (riff) $('sRiff').innerHTML = g.riffs.map(r => `<button class="btn" data-ex="${r.ex}">תרגל: ${esc(r.n)}</button>`).join(' ') + '<p class="hint">הכפתור פותח את מסך הפריטה. האפליקציה מחכה לכל תו ובודקת אותו.</p>';
   else { sSecs(); sForm(); sIdle(); }
 }
-function sSecs() { $('sSecs').innerHTML = [`<button class="chip ${S.sec < 0 ? 'on' : ''}" data-i="-1">כל השיר</button>`].concat(S.song.secs.map((s, i) => `<button class="chip ${S.sec === i ? 'on' : ''}" data-i="${i}">${esc(s.n)}</button>`)).join(''); }
+function sSecs() {
+  $('sSecs').innerHTML = [`<button class="chip ${S.sec < 0 && !S.loop ? 'on' : ''}" data-i="-1">כל השיר</button>`].concat(S.song.secs.map((s, i) => `<button class="chip ${S.sec === i && !S.loop ? 'on' : ''}" data-i="${i}">${esc(s.n)}</button>`)).join('');
+  const g = S.song;
+  $('sSpeed').innerHTML = g.bpm1 ? [0.6, 0.8, 1].map(f => { const v = Math.round(g.bpm1 * f); return `<button class="chip ${S.bpm === v ? 'on' : ''}" data-v="${v}">${Math.round(f * 100)}% <span class="ltr">(${v})</span></button>`; }).join('') : '';
+  $('sAcc').innerHTML = [['off', 'כבוי'], ['bass', 'בס בלבד'], ['full', 'ליווי מלא']].map(([k, l]) => `<button class="chip ${S.acc === k ? 'on' : ''}" data-a="${k}">${l}</button>`).join('');
+}
 function sForm() {
-  $('sForm').innerHTML = S.song.secs.map((s, si) => `<div class="sec ${S.sec >= 0 && S.sec !== si ? 'dim' : ''}"><div class="sech"><b>${esc(s.n)}</b>${s.r > 1 ? `<span class="hint">×${s.r}</span>` : ''}</div><div class="blocks ltr">${s.ev.map(([ch, b], ei) => `<span id="sb-${si}-${ei}" style="flex:${b}">${esc(cn(ch))}<small>${b}</small></span>`).join('')}</div></div>`).join('') + '<p class="hint" style="margin:4px 0 0">המספר הקטן = כמה פעמות לכל אקורד.</p>';
+  $('sForm').innerHTML = S.song.secs.map((s, si) => `<div class="sec ${S.sec >= 0 && S.sec !== si ? 'dim' : ''}"><div class="sech"><b>${esc(s.n)}</b>${s.r > 1 ? `<span class="hint">×${s.r}</span>` : ''}</div><div class="blocks ltr">${s.ev.map(([ch, b], ei) => { const out = S.loop && (S.loop.si !== si || ei < S.loop.a || ei > S.loop.b), sel = S.pick && S.pick.si === si && S.pick.a === ei; return `<span id="sb-${si}-${ei}" data-si="${si}" data-ei="${ei}" role="button" tabindex="0" class="${out ? 'out' : ''} ${sel ? 'sel' : ''}" style="flex:${b}">${esc(cn(ch))}<small>${b}</small></span>`; }).join('')}</div></div>`).join('') + '<p class="hint" style="margin:4px 0 0">המספר הקטן = כמה פעמות לכל אקורד. לופ: הקש על האקורד הראשון ואז על האחרון של הקטע שתרצה לחזור עליו.</p>';
+  $('sLoop').innerHTML = S.loop ? `<span>לופ: <b class="ltr">${S.song.secs[S.loop.si].ev.slice(S.loop.a, S.loop.b + 1).map(e => esc(cn(e[0]))).join(' → ')}</b></span><button class="chip" id="sLoopX">בטל לופ</button>` : S.pick ? '<span>עכשיו הקש על האקורד האחרון בלופ</span>' : '';
+  $('sLoop').style.display = S.loop || S.pick ? '' : 'none';
 }
 function sSetBpm(v) { S.bpm = Math.max(40, Math.min(180, v)); $('sBpm').value = S.bpm; $('sBpmO').textContent = S.bpm; }
 function sMsg(t, cls = '') { const m = $('sMsg'); m.textContent = t; m.className = 'msg ' + cls; }
@@ -1676,7 +1753,7 @@ function sShow(name, next, fb) {
   if (S.shown !== key) { $('sDiag').innerHTML = chordSVG(name, fb); S.shown = key; }
 }
 function sIdle() { sTimeline(); const t = S.tl; if (t.length) sShow(t[0].ch, t[1] && t[1].ch, null); $('sBeats').innerHTML = Array.from({ length: S.song.beats }, () => '<i></i>').join(''); sStats(); }
-function sStop() { S.running = false; Metro.stop(); cancelAnimationFrame(S.raf); AE.handler = null; $('sStart').textContent = 'נגן יחד'; $('sStart').classList.remove('live'); document.querySelectorAll('.blocks span.now').forEach(e => e.classList.remove('now')); }
+function sStop() { S.running = false; Metro.stop(); accStop(); cancelAnimationFrame(S.raf); AE.handler = null; $('sStart').textContent = 'נגן יחד'; $('sStart').classList.remove('live'); document.querySelectorAll('.blocks span.now').forEach(e => e.classList.remove('now')); }
 function sStats() {
   const b = Object.values(S.res).filter(x => x.done);
   $('sClean').textContent = b.length ? Math.round(100 * b.filter(x => x.clean).length / b.length) + '%' : '–';
@@ -1753,33 +1830,45 @@ function sLoop() {
     S.last = L.key;
   }
 }
-$('sList').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; sStop(); S.song = SONGS.find(g => g.id === b.dataset.s); S.sec = -1; S.res = {}; S.fb = null; if (S.song.bpm0) sSetBpm(S.song.bpm0); store.set('song', S.song.id); sRender(); };
-$('sSecs').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; sStop(); S.sec = +b.dataset.i; S.res = {}; sSecs(); sForm(); sIdle(); };
+$('sList').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; sStop(); S.song = SONGS.find(g => g.id === b.dataset.s); S.sec = -1; S.loop = null; S.pick = null; S.res = {}; S.fb = null; if (S.song.bpm0) sSetBpm(S.song.bpm0); store.set('song', S.song.id); sRender(); };
+$('sSecs').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; sStop(); S.sec = +b.dataset.i; S.loop = null; S.pick = null; S.res = {}; sSecs(); sForm(); sIdle(); };
+function sBlockTap(el) {
+  const si = +el.dataset.si, ei = +el.dataset.ei;
+  sStop();
+  if (S.pick && S.pick.si === si && ei >= S.pick.a) { S.loop = { si, a: S.pick.a, b: ei }; S.pick = null; }
+  else { S.pick = { si, a: ei }; S.loop = null; }
+  S.res = {}; sSecs(); sForm(); sIdle();
+}
+$('sForm').onclick = e => { const el = e.target.closest('[data-ei]'); if (el) sBlockTap(el); };
+$('sForm').onkeydown = e => { const el = e.target.closest('[data-ei]'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); sBlockTap(el); } };
+$('sLoop').onclick = e => { if (e.target.id === 'sLoopX') { sStop(); S.loop = null; S.pick = null; sSecs(); sForm(); sIdle(); } };
+$('sSpeed').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; sStop(); sSetBpm(+b.dataset.v); sSecs(); };
+$('sAcc').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; sStop(); S.acc = b.dataset.a; store.set('acc', S.acc); sSecs(); };
+$('sPhones').checked = store.get('phones', false);
+$('sPhones').onchange = e => { store.set('phones', e.target.checked); $('rPhones').checked = e.target.checked; };
+$('rPhones').addEventListener('change', e => { $('sPhones').checked = e.target.checked; });
 $('sChords').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; preset = { chord: b.dataset.k }; location.hash = '#chords'; };
 $('sRiff').onclick = e => { const b = e.target.closest('[data-ex]'); if (!b) return; preset = { ex: b.dataset.ex }; location.hash = '#picking'; };
-$('sBpm').oninput = e => { sSetBpm(+e.target.value); sStop(); };
-$('sMinus').onclick = () => { sSetBpm(S.bpm - 5); sStop(); };
-$('sPlus').onclick = () => { sSetBpm(S.bpm + 5); sStop(); };
+$('sBpm').oninput = e => { sSetBpm(+e.target.value); sStop(); sSecs(); };
+$('sMinus').onclick = () => { sSetBpm(S.bpm - 5); sStop(); sSecs(); };
+$('sPlus').onclick = () => { sSetBpm(S.bpm + 5); sStop(); sSecs(); };
 $('sHear').onclick = () => {
-  const sec = S.song.secs[S.sec < 0 ? 0 : S.sec], bd = beatDur(), cap = S.song.capo, list = [];
-  let b = 0;
-  sec.ev.forEach(([ch, beats]) => {
-    if (S.song.mode === 'pick') {
-      const seq = pimaSeq(ch);
-      for (let k = 0; k < beats * 2; k++) { const [st, fr] = seq[k % 8]; list.push({ m: DSP.OPEN[6 - st] + fr + cap, t: (b + k / 2) * bd }); }
-    } else for (let k = 0; k < beats; k += Math.min(2, beats)) strumNotes(ch).forEach(n => list.push({ m: n.m + cap, t: (b + k) * bd + n.t }));
-    b += beats;
-  });
-  playNotes(list, b * bd);
+  let evs;
+  if (S.loop) evs = S.song.secs[S.loop.si].ev.slice(S.loop.a, S.loop.b + 1).concat(S.song.secs[S.loop.si].ev.slice(S.loop.a, S.loop.b + 1));
+  else evs = S.song.secs[S.sec < 0 ? 0 : S.sec].ev;
+  const { list, dur } = buildNotes(evs, S.acc === 'bass' ? 'bass' : 'full');
+  playNotes(list, dur);
 };
 $('sStart').onclick = async () => {
-  if (S.running) { sStop(); return; }
+  if (S.running) { sStop(); sIdle(); sMsg('נעצר. אפשר לשנות קצב, קטע או ליווי ולהתחיל שוב.'); return; }
   if (!(await startMic(!$('rPhones').checked))) return;
   sTimeline(); S.running = true; S.res = {}; S.last = -1; S.fb = null; S.shown = null;
   document.querySelectorAll('.blocks span').forEach(e => { e.style.boxShadow = ''; });
   $('sStart').textContent = 'עצור'; $('sStart').classList.add('live');
   Metro.start(S.bpm, 1, S.song.beats, true);
-  sMsg(S.song.mode === 'pick' ? 'ספירה… התחל לפרוט בתיבה הבאה' : 'ספירה… פרוט בכל החלפת אקורד');
+  accStart();
+  const noPh = S.acc !== 'off' && !$('rPhones').checked;
+  sMsg((S.song.mode === 'pick' ? 'ספירה… התחל לפרוט בתיבה הבאה' : 'ספירה… פרוט בכל החלפת אקורד') + (noPh ? '. עם ליווי עדיף אוזניות, אחרת המיקרופון שומע גם את הליווי.' : ''));
   AE.handler = S.song.mode === 'pick' ? {} : { onOnset: sOnset };
   S.raf = requestAnimationFrame(sLoop);
 };
