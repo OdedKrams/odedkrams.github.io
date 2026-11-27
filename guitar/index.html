@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a2118">
+<title>אימון גיטרה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a patient guitar teacher sitting next to you; short, warm, exact
+   IDEA: the rosewood fretboard + a stage tuner pedal: dark wood, nickel, signal lights
+   PICTURE: the thing to play (chord box, tab, strum lane) is always the big object
+   COLOUR and TYPE: rosewood band, warm white ground, green/red/amber signal LEDs; Rubik
+   LAYOUT: one column, phone first, bottom tab bar; diagrams LTR as musicians read them */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f1ec,#120d0b);--card:light-dark(#ffffff,#1e1713);--ink:light-dark(#1d1512,#f2ebe4);
+ --mute:light-dark(#6d6057,#a99b91);--line:light-dark(#e3dbd2,#33281f);--wood:#3a2118;--wood2:#5b3727;
+ --btn:light-dark(#3a2118,#eadccd);--btnInk:light-dark(#fff,#1d1512);--chip:light-dark(#efe8e0,#2a211b);
+ --ok:#13a561;--bad:#e1473a;--warn:#d8901f;--nickel:light-dark(#9aa1a8,#c3c8ce);--board:light-dark(#4a2a1d,#3a2118)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--wood);color:#f6ede4;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px}
+header h1{font-size:19px;margin:0;font-weight:700;flex:1;letter-spacing:0}
+.mic{display:flex;align-items:center;gap:8px;background:#ffffff1a;border:1px solid #ffffff33;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;color:#fff}
+.mic .dot{width:10px;height:10px;border-radius:50%;background:#8b7b70}
+.mic.on .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.meter{width:46px;height:6px;border-radius:3px;background:#ffffff22;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#7be0a6;transition:width .08s}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+section.view{display:none}section.view.on{display:block}
+h2{font-size:30px;line-height:1.1;margin:6px 0 4px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 14px;min-height:42px;cursor:pointer;font-weight:500}
+.chip.on{background:var(--btn);color:var(--btnInk);border-color:transparent}
+.btn{border:0;background:var(--btn);color:var(--btnInk);border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.live{background:var(--bad);color:#fff}
+.btn svg{width:18px;height:18px}
+button:focus-visible,.chip:focus-visible,a:focus-visible{outline:3px solid #6fb3ff;outline-offset:2px}
+.ltr{direction:ltr}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin:10px 0;display:flex;flex-direction:column;align-items:center}
+.cd{width:min(100%,215px);height:auto;display:block}
+.cd .str{stroke:var(--nickel)}.cd .fr{stroke:var(--line)}.cd .nut{fill:var(--ink)}
+.cd .dotf{fill:var(--wood2)}.cd .lbl{fill:var(--mute);font-size:13px}.cd .mk{fill:none;stroke:var(--ink);stroke-width:2}
+.cd text{font-family:Rubik,Arial,sans-serif}
+.result{border-radius:14px;padding:14px;margin-top:12px;border:1.5px solid var(--line);width:100%}
+.result.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.result.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.result.warn{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.result b{display:block;font-size:18px;margin-bottom:4px}
+.result ul{margin:4px 0 0;padding-inline-start:20px}
+.big{font-size:64px;font-weight:800;line-height:1}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;width:100%;margin-top:10px}
+.stat div{background:var(--chip);border-radius:12px;padding:10px 12px}
+.stat small{display:block;color:var(--mute);font-size:13px}.stat span{font-size:22px;font-weight:700}
+.hint{font-size:14px;color:var(--mute)}
+details{margin:12px 0}summary{cursor:pointer;font-weight:500;min-height:32px}
+/* tuner */
+.tnote{font-size:96px;font-weight:800;line-height:1;margin:8px 0 0}
+.tnote small{font-size:28px;color:var(--mute)}
+.gauge{position:relative;width:100%;max-width:420px;height:64px;margin:12px 0}
+.gauge .scale{position:absolute;inset:26px 0 auto;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--bad),var(--warn) 35%,var(--ok) 47%,var(--ok) 53%,var(--warn) 65%,var(--bad))}
+.gauge .needle{position:absolute;top:10px;width:4px;height:44px;margin-left:-2px;border-radius:2px;background:var(--ink);left:50%;transition:left .12s}
+.gauge .ends{position:absolute;inset:44px 0 auto;display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.strbtns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%;max-width:420px}
+.strbtns button{border:1px solid var(--line);background:var(--chip);border-radius:12px;min-height:56px;cursor:pointer;line-height:1.1}
+.strbtns button b{display:block;font-size:20px}.strbtns button small{font-size:13px;color:var(--mute)}
+.strbtns button.on{outline:2.5px solid var(--btn)}.strbtns button.done{background:color-mix(in srgb,var(--ok) 18%,var(--chip))}
+/* rhythm */
+.lane{position:relative;width:100%;display:grid;gap:4px;padding:8px 0 4px}
+.slot{background:var(--chip);border-radius:12px;padding:8px 0 6px;text-align:center;position:relative;min-height:112px}
+.slot .cnt{font-size:14px;color:var(--mute)}.slot .ar{font-size:34px;font-weight:800;line-height:1.2}
+.slot.rest .ar{color:var(--line)}
+.slot.now{background:color-mix(in srgb,var(--btn) 16%,var(--chip))}
+.slot .mark{position:absolute;bottom:8px;width:14px;height:14px;border-radius:50%;margin-left:-7px;left:50%}
+.slot .tick{position:absolute;bottom:14px;left:50%;width:2px;height:3px;background:var(--mute);margin-left:-1px}
+.cursor{position:absolute;top:0;bottom:0;width:3px;background:var(--bad);border-radius:2px;left:0;pointer-events:none}
+.devs{display:flex;align-items:center;gap:3px;height:70px;width:100%;position:relative;margin-top:10px;direction:ltr}
+.devs::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line)}
+.devs i{flex:1;max-width:14px;height:100%;position:relative}.devs b{position:absolute;left:0;right:0;border-radius:3px}
+.ci{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:80px;font-weight:800;color:var(--bad);pointer-events:none;background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:12px}
+.bpm{display:flex;align-items:center;gap:10px;width:100%}
+.bpm input[type=range]{flex:1;accent-color:var(--wood2);min-height:44px}
+.bpm output{font-weight:700;font-size:20px;width:3.5em;text-align:center}
+.sq{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:20px}
+label.tg{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.tg input{width:20px;height:20px;accent-color:var(--wood2)}
+/* tab */
+.tabwrap{width:100%;overflow-x:auto;scroll-behavior:smooth;direction:ltr}
+.tab text{font-family:Rubik,Arial,sans-serif}
+.msg{min-height:28px;font-weight:500;text-align:center;margin-top:8px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+/* changes */
+.chname{font-size:72px;font-weight:800;line-height:1}
+.next{color:var(--mute)}
+.beats{display:flex;gap:10px;margin:10px 0;direction:ltr}
+.beats i{width:18px;height:18px;border-radius:50%;background:var(--chip);border:1px solid var(--line)}
+.beats i.on{background:var(--bad);border-color:var(--bad)}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;direction:ltr;justify-content:center}
+.strip span{padding:6px 10px;border-radius:10px;font-weight:700;color:#fff;font-size:15px}
+/* home */
+.hero{background:var(--wood);color:#f6ede4;border-radius:20px;padding:18px;margin:4px 0 14px;overflow:hidden;position:relative}
+.hero h2{font-size:clamp(28px,7vw,40px);margin:0 0 6px}
+.hero p{margin:0;color:#e5d6c9;max-width:34em}
+.hero svg{display:block;width:100%;height:auto;margin-top:14px}
+.lessons{list-style:none;padding:0;margin:0;counter-reset:l}
+.lessons li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0}
+.lessons .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-weight:700}
+.lessons li.done .n{background:var(--ok);color:#fff}
+.lessons .tx{flex:1}.lessons .tx b{display:block}.lessons .tx small{color:var(--mute);font-size:14px}
+.lessons .go{flex:none}
+.warnbox{background:color-mix(in srgb,var(--warn) 14%,var(--card));border:1px solid var(--warn);border-radius:14px;padding:12px 14px;margin:10px 0;display:none}
+.warnbox.on{display:block}
+nav{position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;color:var(--mute);text-decoration:none;font-size:13px;min-height:56px}
+nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--ink);font-weight:700}
+nav a.on svg{stroke:var(--wood2)}
+@media (prefers-color-scheme:dark){nav a.on svg{stroke:#e9b48f}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(min-width:900px){nav{max-width:760px;margin:0 auto;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>אימון גיטרה</h1>
+  <button class="mic" id="micBtn" aria-label="מיקרופון"><span class="dot"></span><span id="micTx">הפעל מיקרופון</span><span class="meter"><i id="lvl"></i></span></button>
+</header>
+<main>
+<div class="warnbox" id="micWarn"></div>
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="hero">
+    <h2>לומדים לנגן, והאפליקציה מקשיבה</h2>
+    <p>רואים מה לנגן, מנגנים, ומקבלים תיקון מיד: איזה מיתר לא נשמע, אם הקדמת את המכה, ואיזה תו יצא במקום הנכון.</p>
+    <svg viewBox="0 0 600 120" aria-hidden="true">
+      <defs><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4130"/><stop offset="1" stop-color="#2a170f"/></linearGradient></defs>
+      <rect x="0" y="10" width="600" height="100" rx="8" fill="url(#wd)"/>
+      <rect x="0" y="10" width="14" height="100" fill="#efe6d8"/>
+      <g stroke="#c9b9a3" stroke-width="3"><line x1="120" y1="10" x2="120" y2="110"/><line x1="230" y1="10" x2="230" y2="110"/><line x1="332" y1="10" x2="332" y2="110"/><line x1="426" y1="10" x2="426" y2="110"/><line x1="514" y1="10" x2="514" y2="110"/></g>
+      <g fill="#efe6d8" opacity=".85"><circle cx="281" cy="60" r="7"/><circle cx="470" cy="60" r="7"/></g>
+      <g stroke="#d9dde2"><line x1="0" y1="22" x2="600" y2="22" stroke-width="1"/><line x1="0" y1="39" x2="600" y2="39" stroke-width="1.3"/><line x1="0" y1="56" x2="600" y2="56" stroke-width="1.6"/><line x1="0" y1="73" x2="600" y2="73" stroke-width="2.1"/><line x1="0" y1="90" x2="600" y2="90" stroke-width="2.6"/><line x1="0" y1="104" x2="600" y2="104" stroke-width="3.1"/></g>
+      <g font-family="Rubik,Arial" font-weight="700" font-size="15" text-anchor="middle" fill="#fff"><circle cx="175" cy="73" r="14" fill="#13a561"/><text x="175" y="78">2</text><circle cx="175" cy="90" r="14" fill="#13a561"/><text x="175" y="95">3</text><circle cx="66" cy="56" r="14" fill="#e1473a"/><text x="66" y="61">1</text></g>
+    </svg>
+  </div>
+  <h3>המסלול שלך</h3>
+  <p class="sub">כל שלב 10–15 דקות. אפשר לחזור לכל שלב כמה שרוצים.</p>
+  <ol class="lessons" id="lessons"></ol>
+  <details class="card"><summary>איך להפיק את המקסימום</summary>
+    <ul>
+      <li>שים את הטלפון או המחשב במרחק של כמטר מהגיטרה, בחדר שקט.</li>
+      <li>במקצב ובהחלפות יש קליק. עדיף אוזניות, כדי שהמיקרופון לא ישמע את הקליק. סמן "יש לי אוזניות" במסך המקצב.</li>
+      <li>אם האפליקציה לא שומעת מכות חלשות, הגבר את הרגישות למטה. אם היא שומעת רעשים, הנמך.</li>
+      <li>תרגול קצר כל יום עדיף על שעה פעם בשבוע.</li>
+    </ul>
+  </details>
+  <div class="card">
+    <h3>הגדרות</h3>
+    <div class="bpm"><span>רגישות שמיעה</span><input type="range" id="sens" min="0.6" max="1.8" step="0.1" value="1"><output id="sensO">1.0</output></div>
+    <p class="hint" id="latInfo"></p>
+    <button class="btn ghost" id="resetProg">אפס התקדמות</button>
+  </div>
+</section>
+
+<!-- TUNER -->
+<section class="view" id="v-tuner">
+  <h2>כיוון</h2>
+  <p class="sub">פרוט מיתר אחד בכל פעם ותן לו להישמע. המחוג צריך לעמוד באמצע.</p>
+  <div class="stage">
+    <div class="tnote ltr" id="tNote">–</div>
+    <div class="hint ltr" id="tHz">&nbsp;</div>
+    <div class="gauge ltr"><div class="scale"></div><div class="needle" id="tNeedle"></div><div class="ends"><span>נמוך</span><span>גבוה</span></div></div>
+    <div class="msg" id="tMsg">הפעל מיקרופון ופרוט מיתר</div>
+    <div class="strbtns ltr" id="tStrings"></div>
+    <p class="hint">לחיצה על מיתר משמיעה את הצליל הנכון ונועלת את הכיוון עליו. לחיצה שנייה מחזירה לזיהוי אוטומטי.</p>
+  </div>
+</section>
+
+<!-- CHORDS -->
+<section class="view" id="v-chords">
+  <h2>אקורדים</h2>
+  <p class="sub">בחר אקורד, הנח אצבעות לפי התרשים, ופרוט פעם אחת לאט. האפליקציה תגיד איזה מיתר לא נשמע.</p>
+  <div class="chips ltr" id="chChips"></div>
+  <div class="stage">
+    <div class="row" style="justify-content:center;gap:14px"><span class="big ltr" id="chName">Em</span><span class="hint" id="chHe"></span></div>
+    <div id="chDiag" style="width:100%;display:flex;justify-content:center"></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn ghost" id="chPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>השמע</button>
+      <button class="btn" id="chListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span>הקשב לי</span></button>
+    </div>
+    <div class="result" id="chRes"><b>מוכן?</b>לחץ "הקשב לי" ופרוט את האקורד מהמיתר הנמוך לגבוה.</div>
+    <div class="stat"><div><small>נקיים ברצף</small><span id="chStreak">0</span></div><div><small>נקיים היום</small><span id="chClean">0</span></div></div>
+  </div>
+  <div class="card"><h3>טיפ לאקורד</h3><p id="chTip" style="margin:0"></p></div>
+  <p class="hint">מיתרים שהצליל שלהם כפול באוקטבה (למשל מי גבוה ונמוך) קשה להפריד באוזן של מכשיר. במקרים כאלה האפליקציה בודקת בעיקר את המיתרים שאפשר לזהות בוודאות.</p>
+</section>
+
+<!-- RHYTHM -->
+<section class="view" id="v-rhythm">
+  <h2>מקצב</h2>
+  <p class="sub">פרוט לפי החצים בזמן הקליק. ↓ מכה למטה, ↑ למעלה, · לא פורטים (היד ממשיכה לזוז באוויר).</p>
+  <div class="chips" id="rPats"></div>
+  <div class="stage">
+    <div class="lane ltr" id="rLane"></div>
+    <div class="msg" id="rMsg">לחץ התחל. תיבה ראשונה היא ספירה, בלי לנגן.</div>
+    <div class="bpm"><button class="sq" id="rMinus" aria-label="האט">−</button><input type="range" id="rBpm" min="40" max="160" value="60" aria-label="קצב"><button class="sq" id="rPlus" aria-label="האץ">+</button><output id="rBpmO" class="ltr">60</output></div>
+    <div class="row" style="justify-content:center;margin-top:6px">
+      <button class="btn" id="rStart">התחל</button>
+      <button class="btn ghost" id="rCal">כיול השהיה</button>
+    </div>
+    <div class="row"><label class="tg"><input type="checkbox" id="rPhones"> יש לי אוזניות</label><label class="tg"><input type="checkbox" id="rClick" checked> קליק</label></div>
+    <div class="stat"><div><small>בזמן</small><span id="rOn">–</span></div><div><small>נטייה</small><span id="rTend" style="font-size:18px">–</span></div><div><small>פספוסים</small><span id="rMiss">0</span></div><div><small>מכות מיותרות</small><span id="rExtra">0</span></div></div>
+    <div class="devs" id="rDevs" aria-label="סטייה מהקצב, מכה אחרי מכה"></div>
+    <p class="hint" style="margin:4px 0 0">כל פס הוא מכה: למעלה = מאחר, למטה = מקדים. ירוק בזמן, כתום קרוב, אדום רחוק.</p>
+  </div>
+  <p class="hint">האפליקציה בודקת תזמון. היא לא יודעת להבדיל בין מכה למטה ולמעלה, את זה תבדוק בעצמך.</p>
+</section>
+
+<!-- PICKING -->
+<section class="view" id="v-picking">
+  <h2>פריטה</h2>
+  <p class="sub">נגן את התו המסומן. האפליקציה מחכה לך ועוברת לתו הבא רק כשהוא נכון.</p>
+  <div class="chips" id="pEx"></div>
+  <div class="stage">
+    <div class="hint" id="pHold"></div>
+    <div class="tabwrap" id="pTabW"><div id="pTab"></div></div>
+    <div class="msg" id="pMsg">לחץ "הקשב לי" ונגן את התו הראשון</div>
+    <div class="row" style="justify-content:center">
+      <button class="btn ghost" id="pPlay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>השמע</button>
+      <button class="btn" id="pListen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span>הקשב לי</span></button>
+      <button class="btn ghost" id="pReset">מההתחלה</button>
+    </div>
+    <div class="stat"><div><small>נכון בניסיון ראשון</small><span id="pFirst">–</span></div><div><small>טעויות</small><span id="pErr">0</span></div><div><small>סבבים</small><span id="pRounds">0</span></div><div><small>אחידות קצב</small><span id="pEven">–</span></div></div>
+  </div>
+  <div class="card"><h3>אצבעות יד ימין</h3><p style="margin:0" class="hint"><b class="ltr">p</b> אגודל (מיתרים 6–4), <b class="ltr">i</b> אצבע (מיתר 3), <b class="ltr">m</b> אמה (מיתר 2), <b class="ltr">a</b> קמיצה (מיתר 1). במנגינות ובתרגיל האצבעות אפשר להשתמש במפרט.</p></div>
+</section>
+
+<!-- CHANGES -->
+<section class="view" id="v-changes">
+  <h2>החלפות אקורדים</h2>
+  <p class="sub">פרוט את האקורד בתחילת כל תיבה. האפליקציה בודקת שהאקורד נקי ושהחלפת בזמן.</p>
+  <div class="chips ltr" id="cProg"></div>
+  <div class="stage">
+    <div class="row" style="justify-content:center;gap:18px;align-items:flex-end"><span class="chname ltr" id="cNow">–</span><span class="next">הבא: <b class="ltr" id="cNext">–</b></span></div>
+    <div class="beats" id="cBeats"></div>
+    <div id="cDiag" style="width:100%;display:flex;justify-content:center"></div>
+    <div class="msg" id="cMsg">לחץ התחל. תיבה ראשונה היא ספירה.</div>
+    <div class="row" style="justify-content:center">
+      <span>פעמות לאקורד</span><span class="chips" id="cBeatsPer"></span>
+    </div>
+    <div class="bpm"><button class="sq" id="cMinus" aria-label="האט">−</button><input type="range" id="cBpm" min="40" max="120" value="60" aria-label="קצב"><button class="sq" id="cPlus" aria-label="האץ">+</button><output id="cBpmO" class="ltr">60</output></div>
+    <button class="btn" id="cStart">התחל</button>
+    <div class="strip" id="cStrip"></div>
+    <div class="stat"><div><small>אקורדים נקיים</small><span id="cClean">–</span></div><div><small>החלפות בזמן</small><span id="cOnTime">–</span></div></div>
+  </div>
+</section>
+</main>
+
+<nav id="nav">
+  <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>מסלול</a>
+  <a href="#tuner"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-6"/></svg>כיוון</a>
+  <a href="#chords"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 8h14M5 13h14M10 3v18M14 3v18"/></svg>אקורדים</a>
+  <a href="#rhythm"><svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5z"/><path d="M12 17l5-9"/></svg>מקצב</a>
+  <a href="#picking"><svg viewBox="0 0 24 24"><path d="M12 21c-4-3-7-7-7-11a7 7 0 0114 0c0 4-3 8-7 11z"/></svg>פריטה</a>
+  <a href="#changes"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>החלפות</a>
+</nav>
+
+<script>
+// ===== DSP: pitch, onsets, chord & pluck analysis, Karplus-Strong synth =====
+const DSP = (() => {
+  const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const OPEN = [40, 45, 50, 55, 59, 64]; // index 0 = string 6 (low E) ... index 5 = string 1
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const ftom = f => 69 + 12 * Math.log2(f / 440);
+  const pc = m => ((Math.round(m) % 12) + 12) % 12;
+  const noteName = m => NOTE_NAMES[pc(m)];
+  const noteNameOct = m => noteName(m) + (Math.floor(Math.round(m) / 12) - 1);
+
+  // ---------- FFT (radix-2, cached twiddles) ----------
+  const twCache = {};
+  function twiddles(n) {
+    if (twCache[n]) return twCache[n];
+    const c = new Float64Array(n / 2), s = new Float64Array(n / 2);
+    for (let i = 0; i < n / 2; i++) { c[i] = Math.cos(-2 * Math.PI * i / n); s[i] = Math.sin(-2 * Math.PI * i / n); }
+    return (twCache[n] = { c, s });
+  }
+  function fft(re, im) {
+    const n = re.length, { c, s } = twiddles(n);
+    for (let i = 1, j = 0; i < n; i++) {
+      let bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (let len = 2; len <= n; len <<= 1) {
+      const half = len >> 1, step = n / len;
+      for (let i = 0; i < n; i += len) {
+        for (let k = 0; k < half; k++) {
+          const a = i + k, b = a + half, wr = c[k * step], wi = s[k * step];
+          const tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        }
+      }
+    }
+  }
+  function spectrumDB(x, sr, nfft) {
+    const L = Math.min(x.length, nfft), re = new Float64Array(nfft), im = new Float64Array(nfft);
+    for (let i = 0; i < L; i++) re[i] = x[i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / (L - 1)));
+    fft(re, im);
+    const db = new Float32Array(nfft / 2);
+    for (let i = 0; i < nfft / 2; i++) db[i] = 10 * Math.log10(re[i] * re[i] + im[i] * im[i] + 1e-12);
+    return { db, binHz: sr / nfft };
+  }
+  function medianIn(db, binHz, lo, hi) {
+    const a = Array.from(db.subarray(Math.floor(lo / binHz), Math.ceil(hi / binHz))).sort((p, q) => p - q);
+    return a[a.length >> 1];
+  }
+  // level (dB above floor) and refined frequency of a true local peak near f
+  function peakNear(sp, f, floor, cents = 35) {
+    const { db, binHz } = sp;
+    let lo = Math.floor(f * Math.pow(2, -cents / 1200) / binHz), hi = Math.ceil(f * Math.pow(2, cents / 1200) / binHz);
+    if (hi - lo < 2) { lo--; hi++; }
+    let k = lo, best = -1e9;
+    for (let i = lo; i <= hi; i++) if (db[i] > best) { best = db[i]; k = i; }
+    const isPeak = db[k] >= db[k - 1] && db[k] >= db[k + 1];
+    const a = db[k - 1], b = db[k], c = db[k + 1], den = a - 2 * b + c;
+    const off = den !== 0 ? 0.5 * (a - c) / den : 0;
+    return { level: (isPeak ? b : b - 8) - floor, freq: (k + off) * binHz, isPeak };
+  }
+  function findPeaks(sp, floor, lo, hi, minDb) {
+    const { db, binHz } = sp, out = [];
+    const a0 = Math.max(2, Math.floor(lo / binHz)), a1 = Math.ceil(hi / binHz);
+    for (let k = a0; k < a1; k++) {
+      if (db[k] - floor < minDb || db[k] < db[k - 1] || db[k] < db[k + 1]) continue;
+      const w = Math.max(2, Math.round(k * 0.025)); // ~40 cents prominence window
+      let ok = true;
+      for (let j = k - w; j <= k + w; j++) if (db[j] > db[k]) { ok = false; break; }
+      if (!ok) continue;
+      const a = db[k - 1], b = db[k], c = db[k + 1], den = a - 2 * b + c;
+      out.push({ freq: (k + (den ? 0.5 * (a - c) / den : 0)) * binHz, level: b - floor });
+    }
+    return out;
+  }
+  // remove peaks that are harmonics of stronger-or-similar lower peaks
+  function fundamentals(peaks) {
+    const ps = peaks.slice().sort((a, b) => a.freq - b.freq), keep = [];
+    for (const p of ps) {
+      let harm = false;
+      for (const q of keep) {
+        const r = p.freq / q.freq, n = Math.round(r);
+        if (n >= 2 && n <= 12 && Math.abs(r - n) / n < 0.012 + 0.0004 * n && q.level > p.level - 30) { harm = true; break; }
+      }
+      if (!harm) keep.push(p);
+    }
+    return keep;
+  }
+
+  // ---------- YIN pitch ----------
+  function yin(buf, sr, fmin = 70, fmax = 1200, thr = 0.15) {
+    const tauMax = Math.min(Math.floor(sr / fmin), buf.length >> 1), tauMin = Math.floor(sr / fmax);
+    const W = buf.length - tauMax;
+    let rms = 0;
+    for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / buf.length);
+    if (rms < 0.003) return { freq: 0, clarity: 0, rms };
+    const d = new Float32Array(tauMax + 1);
+    for (let tau = 1; tau <= tauMax; tau++) {
+      let s = 0;
+      for (let i = 0; i < W; i++) { const v = buf[i] - buf[i + tau]; s += v * v; }
+      d[tau] = s;
+    }
+    let run = 0; d[0] = 1;
+    for (let tau = 1; tau <= tauMax; tau++) { run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+    let tau = -1;
+    for (let t = tauMin; t < tauMax; t++) {
+      if (d[t] < thr) { while (t + 1 < tauMax && d[t + 1] < d[t]) t++; tau = t; break; }
+    }
+    if (tau < 0) { // fall back to global min
+      let m = 1e9;
+      for (let t = tauMin; t < tauMax; t++) if (d[t] < m) { m = d[t]; tau = t; }
+      if (m > 0.35) return { freq: 0, clarity: 1 - m, rms };
+    }
+    const a = d[tau - 1] ?? d[tau], b = d[tau], c = d[tau + 1] ?? d[tau], den = a - 2 * b + c;
+    const t = tau + (den ? 0.5 * (a - c) / den : 0);
+    return { freq: sr / t, clarity: 1 - b, rms };
+  }
+
+  // ---------- Onset detector ----------
+  class Onsets {
+    constructor(sr) { this.sr = sr; this.hop = 256; this.buf = new Float32Array(256); this.n = 0; this.prev = 0;
+      this.hist = []; this.floor = -70; this.last = -1e9; this.idx = 0; this.sens = 1; this.level = -100; }
+    // returns array of sample indices (absolute, relative to stream start)
+    process(block, startIndex) {
+      const out = [];
+      for (let i = 0; i < block.length; i++) {
+        const x = block[i], y = x - 0.95 * this.prev; this.prev = x;
+        this.buf[this.n++] = y;
+        if (this.n === this.hop) {
+          let e = 0;
+          for (let j = 0; j < this.hop; j++) e += this.buf[j] * this.buf[j];
+          const dB = 10 * Math.log10(e / this.hop + 1e-12);
+          this.level = dB;
+          const hopStart = startIndex + i + 1 - this.hop;
+          const minRecent = this.hist.length ? Math.min(...this.hist) : dB;
+          const rise = 9 / this.sens, gate = 14 / this.sens;
+          if (dB - minRecent > rise && dB > this.floor + gate && dB > -62 && hopStart - this.last > 0.07 * this.sr) {
+            out.push(hopStart); this.last = hopStart;
+          }
+          this.hist.push(dB); if (this.hist.length > 8) this.hist.shift();
+          if (dB < this.floor) this.floor = dB; else this.floor += 0.004 * (dB - this.floor);
+          this.n = 0;
+        }
+      }
+      return out;
+    }
+  }
+
+  // ---------- Chord analysis ----------
+  // chord.frets: 6 values from string 6 to 1, -1 = muted
+  function analyzeChord(x, sr, chord) {
+    const sp = spectrumDB(x.subarray(0, Math.min(x.length, Math.round(0.6 * sr))), sr, 32768);
+    const floor = medianIn(sp.db, sp.binHz, 70, 2500);
+    const played = [], strings = [];
+    chord.frets.forEach((fr, i) => { if (fr >= 0) played.push(OPEN[i] + fr); });
+    const chordPCs = new Set(played.map(pc));
+    // a frequency is "covered" if another played note (or its harmonic) produces it too
+    const covered = (f, self) => played.some(m => {
+      if (m === self) return false;
+      const r = f / mtof(m), n = Math.round(r);
+      return n >= 1 && n <= 6 && Math.abs(r - n) / n < 0.01;
+    });
+    let best = -1e9;
+    chord.frets.forEach((fr, i) => {
+      const s = { string: 6 - i, fret: fr, midi: fr >= 0 ? OPEN[i] + fr : OPEN[i] };
+      const f = mtof(s.midi);
+      if (fr >= 0) {
+        const p1 = peakNear(sp, f, floor), p2 = peakNear(sp, 2 * f, floor);
+        s.covered = covered(f, s.midi);
+        const use2 = f < 140 && !covered(2 * f, s.midi) && p2.level - 3 > p1.level;
+        if (use2) { s.score = p2.level - 3; s.cents = 1200 * Math.log2(p2.freq / (2 * f)); }
+        else { s.score = p1.level; s.cents = 1200 * Math.log2(p1.freq / f); }
+        best = Math.max(best, s.score);
+      } else {
+        // muted string: only judge if its open note isn't produced by a played note's harmonic
+        s.score = covered(f, -1) ? null : peakNear(sp, f, floor).level;
+      }
+      strings.push(s);
+    });
+    const TH = 13;
+    const issues = [];
+    for (const s of strings) {
+      if (s.fret >= 0) {
+        s.ok = s.covered ? s.score > TH - 5 : (s.score > (s.midi < 50 ? TH - 3 : TH) && s.score > best - 38);
+        if (!s.ok) {
+          // look for a neighbouring wrong note (wrong fret / fingering)
+          for (const d of [1, -1, 2, -2]) {
+            const p = peakNear(sp, mtof(s.midi + d), floor, 30);
+            if (p.isPeak && p.level > TH + 2 && !chordPCs.has(pc(s.midi + d))) { s.wrong = s.midi + d; break; }
+          }
+        }
+      } else {
+        s.ok = s.score === null || s.score < TH + 6;
+      }
+    }
+    // extra notes: strong peaks that no expected note (or its harmonics) explains
+    const explainers = played.concat(strings.filter(s => s.wrong).map(s => s.wrong));
+    const unexplained = findPeaks(sp, floor, 75, 720, 14).filter(p => !explainers.some(m => {
+      const r = p.freq / mtof(m), n = Math.round(r);
+      return n >= 1 && n <= 10 && Math.abs(1200 * Math.log2(r / n)) < 30 + 0.4 * n * n;
+    }));
+    const extras = [];
+    for (const p of fundamentals(unexplained)) {
+      const m = ftom(p.freq), r = Math.round(m);
+      if (Math.abs(m - r) > 0.4 || chordPCs.has(pc(r)) || p.level < best - 20 || p.level < TH + 4) continue;
+      if (!extras.includes(r)) extras.push(r);
+    }
+    const okStrings = strings.filter(s => s.fret >= 0 && s.ok).map(s => s.cents);
+    const tune = okStrings.length ? okStrings.reduce((a, b) => a + b, 0) / okStrings.length : 0;
+    const loud = best > TH;
+    return { strings, extras, tuneCents: tune, loud, clean: loud && strings.every(s => s.ok) && !extras.length };
+  }
+
+  // ---------- Single pluck analysis (for picking exercises) ----------
+  // pre: ~100ms before onset, post: ~150ms after onset
+  function analyzePluck(pre, post, sr, targetMidi) {
+    const N = 16384, A = spectrumDB(post, sr, N), B = spectrumDB(pre, sr, N);
+    const floor = medianIn(A.db, A.binHz, 70, 3000);
+    const peaks = findPeaks(A, floor, 70, 1500, 12).filter(p => {
+      const k = Math.round(p.freq / A.binHz);
+      return A.db[k] - B.db[k] > 5; // new energy
+    });
+    const ft = mtof(targetMidi);
+    const near = (f, g) => Math.abs(1200 * Math.log2(f / g)) < 45;
+    let match = peaks.some(p => near(p.freq, ft) || (ft < 170 && (near(p.freq, 2 * ft) || near(p.freq, 3 * ft))));
+    const fund = fundamentals(peaks), top = Math.max(-1e9, ...fund.map(p => p.level));
+    const lowStrong = fund.filter(p => p.level > top - 15).sort((a, b) => a.freq - b.freq)[0];
+    let heard = lowStrong ? Math.round(ftom(lowStrong.freq)) : null;
+    if (heard !== null && pc(heard) === pc(targetMidi) && Math.abs(heard - targetMidi) <= 12) match = true;
+    return { match, heard, n: peaks.length };
+  }
+
+  // ---------- Karplus-Strong pluck ----------
+  function ksNote(midi, sr, dur = 2, bright = 0.6, out = null, offset = 0, gain = 0.3) {
+    const f = mtof(midi), D = sr / f - 0.5, N = Math.floor(D - 0.1), dfrac = D - N;
+    const C = (1 - dfrac) / (1 + dfrac);
+    const len = Math.round(dur * sr), y = out || new Float32Array(len + offset);
+    const line = new Float32Array(N);
+    let lp = 0;
+    for (let i = 0; i < N; i++) { const r = Math.random() * 2 - 1; lp = lp + bright * (r - lp); line[i] = lp; }
+    let idx = 0, prev = 0, apX = 0, apY = 0;
+    const decay = Math.pow(0.001, 1 / (f * Math.max(0.6, 3.5 - midi / 30)));
+    for (let n = 0; n < len && offset + n < y.length; n++) {
+      const cur = line[idx];
+      y[offset + n] += cur * gain;
+      const avg = 0.5 * (cur + prev) * decay; prev = cur;
+      const ap = C * avg + apX - C * apY; apX = avg; apY = ap;
+      line[idx] = ap; idx = (idx + 1) % N;
+    }
+    return y;
+  }
+
+  return { NOTE_NAMES, OPEN, mtof, ftom, pc, noteName, noteNameOct, fft, spectrumDB, yin, Onsets, analyzeChord, analyzePluck, ksNote };
+})();
+if (typeof module !== 'undefined') module.exports = DSP;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('gtr_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('gtr_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const N = DSP.noteName;
+
+// ---------------- data ----------------
+const CH = {
+  Em: { f: [0, 2, 2, 0, 0, 0], g: [0, 2, 3, 0, 0, 0], he: 'מי מינור', tip: 'שתי אצבעות בלבד, על סריג 2 של מיתרים 5 ו-4. פורטים את כל ששת המיתרים.' },
+  Am: { f: [-1, 0, 2, 2, 1, 0], g: [0, 0, 2, 3, 1, 0], he: 'לה מינור', tip: 'אותה צורה כמו E, מוזזת מיתר אחד. לא פורטים את מיתר 6. שמור על קשת באצבעות כדי שמיתר 1 יישמע.' },
+  C: { f: [-1, 3, 2, 0, 1, 0], g: [0, 3, 2, 0, 1, 0], he: "דו מז'ור", tip: 'אצבע 3 על מיתר 5 בסריג 3. לא פורטים את מיתר 6. הטעות הנפוצה: אצבע 2 נוגעת במיתר 3 הפתוח ומשתיקה אותו.' },
+  G: { f: [3, 2, 0, 0, 0, 3], g: [2, 1, 0, 0, 0, 3], he: "סול מז'ור", tip: 'פורטים את כל המיתרים. אצבעות 1 ו-2 על המיתרים הנמוכים, אצבע 3 על מיתר 1 בסריג 3.' },
+  D: { f: [-1, -1, 0, 2, 3, 2], g: [0, 0, 0, 1, 3, 2], he: "רה מז'ור", tip: 'צורת משולש. פורטים רק ארבעה מיתרים, ממיתר 4 ועד 1.' },
+  A: { f: [-1, 0, 2, 2, 2, 0], g: [0, 0, 1, 2, 3, 0], he: "לה מז'ור", tip: 'שלוש אצבעות צפופות בסריג 2. לא פורטים את מיתר 6, ומיתר 1 צריך להישמע פתוח.' },
+  E: { f: [0, 2, 2, 1, 0, 0], g: [0, 2, 3, 1, 0, 0], he: "מי מז'ור", tip: 'כמו Em, ועוד אצבע 1 על מיתר 3 בסריג 1. פורטים הכל.' },
+  Dm: { f: [-1, -1, 0, 2, 3, 1], g: [0, 0, 0, 2, 3, 1], he: 'רה מינור', tip: 'כמו D, אבל אצבע 1 יורדת לסריג 1 במיתר 1. פורטים ארבעה מיתרים.' },
+  F: { f: [-1, -1, 3, 2, 1, 1], g: [0, 0, 3, 2, 1, 1], he: "פה מז'ור (קטן)", tip: 'אצבע 1 לוחצת גם את מיתר 1 וגם את מיתר 2 בסריג 1 (בר קטן). גלגל את האצבע מעט על הצד. פורטים ארבעה מיתרים.' },
+  E7: { f: [0, 2, 0, 1, 0, 0], g: [0, 2, 0, 1, 0, 0], he: 'מי 7', tip: 'E בלי אצבע 3: מיתר 4 נשאר פתוח.' },
+  A7: { f: [-1, 0, 2, 0, 2, 0], g: [0, 0, 2, 0, 3, 0], he: 'לה 7', tip: 'כמו A בלי האצבע על מיתר 3. מיתר 3 חייב להישמע פתוח.' },
+  D7: { f: [-1, -1, 0, 2, 1, 2], g: [0, 0, 0, 2, 1, 3], he: 'רה 7', tip: 'משולש הפוך של D. פורטים ארבעה מיתרים.' },
+  G7: { f: [3, 2, 0, 0, 0, 1], g: [3, 2, 0, 0, 0, 1], he: 'סול 7', tip: 'אצבע 1 על מיתר 1 בסריג 1, אצבעות 2 ו-3 על המיתרים הנמוכים.' },
+  C7: { f: [-1, 3, 2, 3, 1, 0], g: [0, 3, 2, 4, 1, 0], he: 'דו 7', tip: 'C, ועוד אצבע 4 על מיתר 3 בסריג 3.' },
+  B7: { f: [-1, 2, 1, 2, 0, 2], g: [0, 2, 1, 3, 0, 4], he: 'סי 7', tip: 'ארבע אצבעות ומיתר 2 פתוח. לא פורטים את מיתר 6.' },
+  Cmaj7: { f: [-1, 3, 2, 0, 0, 0], g: [0, 3, 2, 0, 0, 0], he: "דו מז'ור 7", tip: 'C בלי אצבע 1. קל ויפה.' },
+  Fmaj7: { f: [-1, -1, 3, 2, 1, 0], g: [0, 0, 3, 2, 1, 0], he: "פה מז'ור 7", tip: 'F הקטן בלי הבר: מיתר 1 פתוח. דרך טובה להתחיל לפני F.' }
+};
+const STR_NAME = ['E', 'A', 'D', 'G', 'B', 'E']; // index 0 = string 6
+const PATTERNS = [
+  { id: 'q', name: 'רבעים למטה', p: 'D-D-D-D-' },
+  { id: 'e', name: 'שמיניות', p: 'DUDUDUDU' },
+  { id: 'ddu', name: 'למטה, למטה-למעלה', p: 'D-DUD-DU' },
+  { id: 'pop', name: 'תבנית הפופ', p: 'D-DU-UDU' },
+  { id: 'off', name: 'אוף-ביט', p: '-U-U-U-U' },
+  { id: 'waltz', name: 'ואלס 3/4', p: 'D-DUDU' }
+];
+const P = (s, f) => [s, f];
+const ODE = 'E E F G G F E D C C D E E D D E E F G G F E D C C D E D C C'.split(' ').map(n => ({ E: P(1, 0), F: P(1, 1), G: P(1, 3), D: P(2, 3), C: P(2, 1) }[n]));
+const chrom = []; for (let s = 6; s >= 1; s--) for (let f = 1; f <= 4; f++) chrom.push(P(s, f));
+const PICKS = [
+  { id: 'open', name: 'מיתרים פתוחים', fs: true, seq: [P(6, 0), P(5, 0), P(4, 0), P(3, 0), P(2, 0), P(1, 0), P(2, 0), P(3, 0), P(4, 0), P(5, 0)] },
+  { id: 'am', name: "ארפג'ו Am", hold: 'Am', fs: true, seq: [P(5, 0), P(3, 2), P(2, 1), P(1, 0), P(2, 1), P(3, 2)] },
+  { id: 'em', name: "ארפג'ו Em", hold: 'Em', fs: true, seq: [P(6, 0), P(4, 2), P(3, 0), P(2, 0), P(1, 0), P(2, 0), P(3, 0), P(4, 2)] },
+  { id: 'c', name: "ארפג'ו C", hold: 'C', fs: true, seq: [P(5, 3), P(3, 0), P(2, 1), P(1, 0), P(2, 1), P(3, 0)] },
+  { id: 'g', name: 'בס מתחלף G', hold: 'G', fs: true, seq: [P(6, 3), P(3, 0), P(4, 0), P(2, 0), P(5, 2), P(3, 0), P(4, 0), P(2, 0)] },
+  { id: 'chrom', name: 'תרגיל 1-2-3-4', fs: false, seq: chrom },
+  { id: 'ode', name: 'מנגינה: אודה לשמחה', fs: false, seq: ODE }
+];
+const PROGS = [
+  { id: 'ea', ch: ['Em', 'Am'] },
+  { id: 'ecgd', ch: ['Em', 'C', 'G', 'D'] },
+  { id: 'gcd', ch: ['G', 'C', 'D', 'G'] },
+  { id: 'ade', ch: ['A', 'D', 'E', 'A'] },
+  { id: 'cadg', ch: ['C', 'Am', 'Dm', 'G7'] },
+  { id: 'afcg', ch: ['Am', 'F', 'C', 'G'] },
+  { id: 'blues', ch: ['E7', 'A7', 'E7', 'B7'] }
+];
+const LESSONS = [
+  { t: 'מכוונים את הגיטרה', d: 'כל ששת המיתרים, עד שהמחוג נעמד באמצע', go: '#tuner' },
+  { t: 'האקורד הראשון: Em', d: 'יעד: 5 פריטות נקיות ברצף', go: '#chords', pre: { chord: 'Em' } },
+  { t: 'Am, ומחליפים Em ↔ Am', d: 'לאט, 4 פעמות לאקורד, 50 BPM', go: '#changes', pre: { prog: 'ea', bpm: 50, per: 4 } },
+  { t: 'מקצב: רבעים למטה', d: 'יעד: 80% בזמן ב-60 BPM', go: '#rhythm', pre: { pat: 'q', bpm: 60 } },
+  { t: 'שלושה אקורדים חדשים: C, G, D', d: 'כל אחד עד 3 פריטות נקיות ברצף', go: '#chords', pre: { chord: 'C' } },
+  { t: 'Em → C → G → D', d: 'ההתקדמות של מאות שירי פופ', go: '#changes', pre: { prog: 'ecgd', bpm: 55, per: 4 } },
+  { t: 'פריטה: מיתרים פתוחים ואז Am', d: 'אגודל על הבסים, שלוש אצבעות על השאר', go: '#picking', pre: { ex: 'open' } },
+  { t: 'שמיניות ותבנית הפופ', d: 'קודם שמיניות ב-60, אחר כך הפופ ב-70', go: '#rhythm', pre: { pat: 'e', bpm: 60 } },
+  { t: 'מנגינה: אודה לשמחה', d: 'בטהובן, על שני מיתרים בלבד', go: '#picking', pre: { ex: 'ode' } },
+  { t: 'F הקטן: Am → F → C → G', d: 'האתגר הגדול של המתחילים', go: '#changes', pre: { prog: 'afcg', bpm: 50, per: 4 } }
+];
+
+// ---------------- audio engine ----------------
+const RING = 1 << 18, MASK = RING - 1;
+const AE = { ctx: null, stream: null, proc: null, src: null, sr: 48000, ring: new Float32Array(RING), w: 0, t0: null,
+  onsets: null, handler: null, waits: [], ignoreUntil: 0, aec: null, lat: store.get('lat', null), sens: store.get('sens', 1) };
+async function ensureCtx() {
+  if (!AE.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    AE.ctx = new AC({ latencyHint: 'interactive' });
+    AE.sr = AE.ctx.sampleRate;
+  }
+  if (AE.ctx.state === 'suspended') await AE.ctx.resume();
+  return AE.ctx;
+}
+function micWarn(html) { const w = $('micWarn'); w.innerHTML = html; w.classList.toggle('on', !!html); }
+function stopMic() {
+  if (AE.proc) { AE.proc.disconnect(); AE.proc.onaudioprocess = null; }
+  if (AE.src) AE.src.disconnect();
+  if (AE.stream) AE.stream.getTracks().forEach(t => t.stop());
+  AE.stream = AE.proc = AE.src = null; AE.aec = null;
+  $('micBtn').classList.remove('on'); $('micTx').textContent = 'הפעל מיקרופון'; $('lvl').style.width = '0';
+}
+async function startMic(aec = false) {
+  await ensureCtx();
+  if (AE.stream && AE.aec === aec) return true;
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    micWarn('<b>הדפדפן לא נותן גישה למיקרופון כאן.</b> פתח את הקובץ ב-Chrome או Edge במחשב, או שים אותו בכתובת https (למשל בשרת שלך או ב-GitHub Pages) ופתח משם בטלפון.');
+    return false;
+  }
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: aec, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    micWarn('<b>לא קיבלתי גישה למיקרופון.</b> אשר את ההרשאה בדפדפן (סמל המנעול ליד הכתובת) ונסה שוב.');
+    return false;
+  }
+  if (AE.stream) stopMic();
+  micWarn('');
+  AE.stream = stream; AE.aec = aec;
+  AE.src = AE.ctx.createMediaStreamSource(stream);
+  AE.proc = AE.ctx.createScriptProcessor(2048, 1, 1);
+  const zero = AE.ctx.createGain(); zero.gain.value = 0;
+  AE.src.connect(AE.proc); AE.proc.connect(zero); zero.connect(AE.ctx.destination);
+  AE.onsets = new DSP.Onsets(AE.sr); AE.onsets.sens = AE.sens;
+  AE.t0 = null; AE.w = 0; AE.waits = [];
+  AE.proc.onaudioprocess = onAudio;
+  $('micBtn').classList.add('on'); $('micTx').textContent = 'מקשיב';
+  return true;
+}
+function onAudio(e) {
+  const x = e.inputBuffer.getChannelData(0), start = AE.w;
+  if (AE.t0 === null) AE.t0 = AE.ctx.currentTime - x.length / AE.sr;
+  for (let i = 0; i < x.length; i++) AE.ring[(start + i) & MASK] = x[i];
+  AE.w += x.length;
+  let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i];
+  $('lvl').style.width = Math.min(100, Math.max(0, (10 * Math.log10(s / x.length + 1e-10) + 60) * 2)) + '%';
+  const ons = AE.onsets.process(x, start);
+  const h = AE.handler;
+  if (h && h.onBlock) h.onBlock();
+  for (const idx of ons) if (h && h.onOnset && idxTime(idx) > AE.ignoreUntil) h.onOnset(idx);
+  if (AE.waits.length) {
+    const ready = AE.waits.filter(q => AE.w >= q.at);
+    AE.waits = AE.waits.filter(q => AE.w < q.at);
+    ready.forEach(q => q.fn());
+  }
+}
+const idxTime = i => AE.t0 + i / AE.sr;
+const timeIdx = t => Math.round((t - AE.t0) * AE.sr);
+function getSamples(start, len) {
+  start = Math.round(start); len = Math.round(len);
+  if (start < AE.w - RING + 4096 || start + len > AE.w || start < 0) return null;
+  const out = new Float32Array(len);
+  for (let i = 0; i < len; i++) out[i] = AE.ring[(start + i) & MASK];
+  return out;
+}
+const waitFor = (at, fn) => AE.waits.push({ at: Math.round(at), fn });
+const outLat = () => (AE.ctx && (AE.ctx.outputLatency || AE.ctx.baseLatency)) || 0.02;
+const latency = () => AE.lat !== null ? AE.lat : outLat() + 0.03;
+$('micBtn').onclick = async () => { if (AE.stream) stopMic(); else await startMic(curView === 'rhythm' || curView === 'changes' ? !$('rPhones').checked : false); };
+
+// ---------------- synth & metronome ----------------
+async function playNotes(list, total) {
+  const ctx = await ensureCtx(), sr = AE.sr, len = Math.round((total + 2.2) * sr);
+  const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+  for (const n of list) DSP.ksNote(n.m, sr, 2.2, 0.55, d, Math.round(n.t * sr), 0.22);
+  let mx = 0; for (let i = 0; i < len; i++) mx = Math.max(mx, Math.abs(d[i]));
+  if (mx > 0.85) for (let i = 0; i < len; i++) d[i] *= 0.85 / mx;
+  const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start();
+  AE.ignoreUntil = ctx.currentTime + total + 1.2;
+}
+const strumNotes = name => CH[name].f.map((f, i) => f < 0 ? null : DSP.OPEN[i] + f).filter(m => m !== null).map((m, k) => ({ m, t: k * 0.03 }));
+const Metro = { timer: null, t0: 0, tick: 0, tickDur: 0.5, sub: 2, beats: 4, click: true,
+  start(bpm, sub, beats, click) {
+    this.stop(); this.sub = sub; this.beats = beats; this.click = click; this.tickDur = 60 / bpm / sub;
+    this.t0 = AE.ctx.currentTime + 0.25; this.tick = 0;
+    this.timer = setInterval(() => this.sched(), 25); this.sched();
+  },
+  sched() {
+    const ctx = AE.ctx;
+    while (this.t0 + this.tick * this.tickDur < ctx.currentTime + 0.12) {
+      const t = this.t0 + this.tick * this.tickDur;
+      if (this.click && this.tick % this.sub === 0) {
+        const beat = (this.tick / this.sub) % this.beats, o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = beat === 0 ? 1760 : 1175; o.type = 'triangle';
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(beat === 0 ? 0.5 : 0.3, t + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+      }
+      this.tick++;
+    }
+  },
+  stop() { clearInterval(this.timer); this.timer = null; }
+};
+
+// ---------------- chord diagram ----------------
+function chordSVG(name, fb) {
+  const c = CH[name], W = 240, x0 = 40, dx = 32, y0 = 78, dy = 42;
+  let s = `<svg class="cd" viewBox="0 0 ${W} 290" role="img" aria-label="תרשים אקורד ${esc(name)}">`;
+  for (let k = 1; k <= 4; k++) s += `<line class="fr" x1="${x0}" x2="${x0 + 5 * dx}" y1="${y0 + k * dy}" y2="${y0 + k * dy}" stroke-width="2"/>`;
+  for (let i = 0; i < 6; i++) s += `<line class="str" x1="${x0 + i * dx}" x2="${x0 + i * dx}" y1="${y0}" y2="${y0 + 4 * dy}" stroke-width="${3 - i * 0.4}"/>`;
+  s += `<rect class="nut" x="${x0 - 2}" y="${y0 - 6}" width="${5 * dx + 4}" height="7" rx="2"/>`;
+  // barre
+  const ones = c.f.map((f, i) => c.g[i] === 1 ? i : -1).filter(i => i >= 0);
+  if (ones.length > 1) { const a = Math.min(...ones), b = Math.max(...ones), y = y0 + (c.f[a] - 0.5) * dy; s += `<rect class="dotf" x="${x0 + a * dx - 13}" y="${y - 13}" width="${(b - a) * dx + 26}" height="26" rx="13"/>`; }
+  c.f.forEach((f, i) => {
+    const x = x0 + i * dx;
+    if (f < 0) s += `<path class="mk" d="M${x - 7} ${y0 - 26}l14 14M${x + 7} ${y0 - 26}l-14 14"/>`;
+    else if (f === 0) s += `<circle class="mk" cx="${x}" cy="${y0 - 19}" r="7"/>`;
+    else { const y = y0 + (f - 0.5) * dy; s += `<circle class="dotf" cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y + 5}" text-anchor="middle" fill="#fff" font-weight="700" font-size="15">${c.g[i] || ''}</text>`; }
+    s += `<text class="lbl" x="${x}" y="${y0 + 4 * dy + 24}" text-anchor="middle">${STR_NAME[i]}</text><text class="lbl" x="${x}" y="${y0 + 4 * dy + 42}" text-anchor="middle" font-size="11">${6 - i}</text>`;
+    if (fb) {
+      const st = fb.strings[i];
+      if (st && !(f < 0 && st.ok)) {
+        const col = st.ok ? 'var(--ok)' : 'var(--bad)';
+        s += `<circle cx="${x}" cy="24" r="12" style="fill:${col}"/>` + (st.ok ? `<path d="M${x - 5} 24l3.5 4 6.5-8" stroke="#fff" stroke-width="2.5" fill="none"/>` : `<path d="M${x - 4.5} 19.5l9 9M${x + 4.5} 19.5l-9 9" stroke="#fff" stroke-width="2.5"/>`);
+      }
+    }
+  });
+  return s + '</svg>';
+}
+function chordFeedback(r, name) {
+  const c = CH[name];
+  if (!r.loud) return { cls: 'warn', title: 'לא שמעתי מספיק', items: ['פרוט חזק יותר, או קרב את המכשיר לגיטרה.'] };
+  const items = [];
+  const firstPlayed = 6 - c.f.findIndex(f => f >= 0);
+  r.strings.forEach((s, i) => {
+    if (s.ok) return;
+    if (s.fret < 0) { items.push(`את מיתר ${s.string} לא צריך לפרוט. התחל את הפריטה ממיתר ${firstPlayed}.`); return; }
+    if (s.wrong !== undefined) {
+      const hf = s.fret + (s.wrong - s.midi);
+      if (s.fret === 0) items.push(`מיתר ${s.string} צריך להישמע פתוח, אבל שמעתי ${N(s.wrong)}. כנראה אצבע לוחצת עליו.`);
+      else items.push(`מיתר ${s.string} נשמע ${N(s.wrong)} במקום ${N(s.midi)}. ${hf > 0 ? `נראה שהאצבע בסריג ${hf} במקום ${s.fret}.` : 'בדוק שהאצבע בסריג הנכון.'}`);
+      return;
+    }
+    if (s.fret === 0) items.push(`מיתר ${s.string} (פתוח) לא נשמע. כנראה אצבע ממיתר סמוך נוגעת בו. עמוד על קצות האצבעות, בקשת.`);
+    else items.push(`מיתר ${s.string} לא נשמע טוב. לחץ חזק יותר עם אצבע ${c.g[i]}, קרוב לפס הסריג (לא באמצע המשבצת).`);
+  });
+  r.extras.slice(0, 2).forEach(m => items.push(`שומע גם את התו ${N(m)}, שלא שייך ל-${name}. אולי אחת האצבעות זזה.`));
+  const tune = Math.abs(r.tuneCents) > 18 ? `הגיטרה נשמעת ${r.tuneCents > 0 ? 'גבוהה' : 'נמוכה'} בכ-${Math.round(Math.abs(r.tuneCents))} סנט. כדאי לכוון.` : '';
+  if (!items.length) return { cls: 'ok', title: 'נקי! כל המיתרים נשמעים', items: tune ? [tune] : [] };
+  if (tune) items.push(tune);
+  return { cls: 'bad', title: 'כמעט. מה לתקן:', items };
+}
+const resHTML = fbk => `<b>${esc(fbk.title)}</b>${fbk.items.length ? '<ul>' + fbk.items.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>' : ''}`;
+
+// ---------------- router ----------------
+let curView = 'home', preset = null;
+const VIEWS = {};
+function route() {
+  const v = location.hash.slice(1);
+  const next = VIEWS[v] ? v : 'home';
+  if (VIEWS[curView] && VIEWS[curView].leave) VIEWS[curView].leave();
+  Metro.stop(); AE.handler = null; AE.waits = [];
+  curView = next;
+  document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + next));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + next));
+  VIEWS[next].enter(preset); preset = null;
+  window.scrollTo(0, 0);
+}
+
+// ---------------- HOME ----------------
+VIEWS.home = {
+  enter() {
+    const done = store.get('done', []);
+    $('lessons').innerHTML = LESSONS.map((l, i) => `<li class="${done.includes(i) ? 'done' : ''}"><button class="n" data-done="${i}" aria-label="סמן כהושלם" style="border:0;cursor:pointer">${done.includes(i) ? '✓' : i + 1}</button><div class="tx"><b>${esc(l.t)}</b><small>${esc(l.d)}</small></div><button class="btn go" data-go="${i}">התחל</button></li>`).join('');
+    $('latInfo').textContent = AE.lat !== null ? `השהיית מיקרופון מכוילת: ${Math.round(AE.lat * 1000)} מ"ש` : 'השהיית המיקרופון לא כוילה עדיין (כיול במסך המקצב משפר את הדיוק).';
+  }
+};
+$('lessons').onclick = e => {
+  const g = e.target.closest('[data-go]'), d = e.target.closest('[data-done]');
+  if (g) { const l = LESSONS[+g.dataset.go]; preset = l.pre || null; if (location.hash === l.go) route(); else location.hash = l.go; }
+  if (d) { const i = +d.dataset.done; let done = store.get('done', []); done = done.includes(i) ? done.filter(x => x !== i) : done.concat(i); store.set('done', done); VIEWS.home.enter(); }
+};
+$('sens').value = AE.sens; $('sensO').textContent = (+AE.sens).toFixed(1);
+$('sens').oninput = e => { AE.sens = +e.target.value; $('sensO').textContent = AE.sens.toFixed(1); store.set('sens', AE.sens); if (AE.onsets) AE.onsets.sens = AE.sens; };
+$('resetProg').onclick = () => { store.set('done', []); VIEWS.home.enter(); };
+
+// ---------------- TUNER ----------------
+const T = { sel: null, hist: [], lastSeen: 0, good: 0, done: new Set() };
+function tunerStrings() {
+  $('tStrings').innerHTML = DSP.OPEN.map((m, i) => `<button data-s="${i}" class="${T.sel === i ? 'on' : ''} ${T.done.has(i) ? 'done' : ''}"><b>${STR_NAME[i]}</b><small>${6 - i}</small></button>`).join('');
+}
+$('tStrings').onclick = e => {
+  const b = e.target.closest('[data-s]'); if (!b) return;
+  const i = +b.dataset.s; T.sel = T.sel === i ? null : i; tunerStrings();
+  if (T.sel !== null) playNotes([{ m: DSP.OPEN[i], t: 0 }], 0.1);
+};
+VIEWS.tuner = {
+  async enter() {
+    tunerStrings();
+    AE.handler = { onBlock: tunerBlock };
+    if (!AE.stream) $('tMsg').textContent = 'לחץ "הפעל מיקרופון" למעלה ופרוט מיתר';
+  }
+};
+function tunerBlock() {
+  const x = getSamples(AE.w - 4096, 4096); if (!x) return;
+  const r = DSP.yin(x, AE.sr, 70, 1000, 0.12);
+  const now = performance.now();
+  if (r.freq && r.clarity > 0.88 && r.rms > 0.004) {
+    T.hist.push(DSP.ftom(r.freq)); if (T.hist.length > 5) T.hist.shift(); T.lastSeen = now;
+    const m = T.hist.slice().sort((a, b) => a - b)[T.hist.length >> 1];
+    let si = T.sel;
+    if (si === null) { let bd = 99; DSP.OPEN.forEach((o, i) => { if (Math.abs(m - o) < bd) { bd = Math.abs(m - o); si = i; } }); }
+    const target = DSP.OPEN[si], cents = (m - target) * 100;
+    $('tNote').innerHTML = `${STR_NAME[si]}<small>${6 - si}</small>`;
+    $('tHz').textContent = `${r.freq.toFixed(1)} Hz · ${DSP.noteNameOct(m)} · ${cents > 0 ? '+' : ''}${Math.round(cents)} סנט`;
+    $('tNeedle').style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
+    const msg = $('tMsg');
+    if (Math.abs(cents) > 150) { msg.className = 'msg bad'; msg.textContent = cents < 0 ? 'נמוך מאוד. הדק את המיתר הרבה (סובב את המפתח)' : 'גבוה מאוד. שחרר את המיתר'; T.good = 0; }
+    else if (cents < -5) { msg.className = 'msg bad'; msg.textContent = 'נמוך. הדק מעט את המיתר'; T.good = 0; }
+    else if (cents > 5) { msg.className = 'msg bad'; msg.textContent = 'גבוה. שחרר מעט את המיתר'; T.good = 0; }
+    else { msg.className = 'msg ok'; msg.textContent = `מיתר ${6 - si} מכוון ✓`; if (++T.good > 12 && !T.done.has(si)) { T.done.add(si); tunerStrings(); } }
+  } else if (now - T.lastSeen > 900) { T.hist = []; $('tNeedle').style.left = '50%'; }
+}
+
+// ---------------- CHORDS ----------------
+const C = { cur: store.get('chord', 'Em'), listening: false, busy: false, streak: 0, clean: 0, fb: null };
+function chordRender() {
+  $('chChips').innerHTML = Object.keys(CH).map(k => `<button class="chip ${k === C.cur ? 'on' : ''}" data-c="${k}">${k}</button>`).join('');
+  $('chName').textContent = C.cur; $('chHe').textContent = CH[C.cur].he; $('chTip').textContent = CH[C.cur].tip;
+  $('chDiag').innerHTML = chordSVG(C.cur, C.fb);
+  $('chStreak').textContent = C.streak; $('chClean').textContent = C.clean;
+}
+$('chChips').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; C.cur = b.dataset.c; store.set('chord', C.cur); C.fb = null; C.streak = 0; $('chRes').className = 'result'; $('chRes').innerHTML = '<b>מוכן?</b>הנח אצבעות ופרוט לאט, מיתר אחרי מיתר.'; chordRender(); };
+$('chPlay').onclick = () => playNotes(strumNotes(C.cur), 0.3);
+function chordListenUI() { const b = $('chListen'); b.classList.toggle('live', C.listening); b.querySelector('span').textContent = C.listening ? 'מקשיב… (עצור)' : 'הקשב לי'; }
+$('chListen').onclick = async () => {
+  if (C.listening) { C.listening = false; AE.handler = null; chordListenUI(); return; }
+  if (!(await startMic(false))) return;
+  C.listening = true; chordListenUI();
+  $('chRes').className = 'result'; $('chRes').innerHTML = `<b>מקשיב</b>פרוט את ${esc(C.cur)}.`;
+  AE.handler = { onOnset: idx => {
+    if (C.busy) return; C.busy = true;
+    waitFor(idx + 0.68 * AE.sr, () => {
+      C.busy = false;
+      const x = getSamples(idx + 0.05 * AE.sr, 0.6 * AE.sr); if (!x || curView !== 'chords') return;
+      const r = DSP.analyzeChord(x, AE.sr, { frets: CH[C.cur].f });
+      if (!r.loud) return;
+      const f = chordFeedback(r, C.cur);
+      C.fb = r; if (f.cls === 'ok') { C.streak++; C.clean++; } else C.streak = 0;
+      $('chRes').className = 'result ' + f.cls; $('chRes').innerHTML = resHTML(f) + (f.cls === 'ok' && C.streak >= 3 ? `<p style="margin:6px 0 0">${C.streak} ברצף. נסה אקורד אחר או עבור להחלפות.</p>` : '');
+      chordRender();
+    });
+  } };
+};
+VIEWS.chords = {
+  enter(p) { if (p && p.chord) { C.cur = p.chord; C.fb = null; C.streak = 0; } chordRender(); C.listening = false; chordListenUI(); },
+  leave() { C.listening = false; C.busy = false; }
+};
+
+// ---------------- RHYTHM ----------------
+const R = { pat: PATTERNS[0], bpm: 60, running: false, cal: false, hits: {}, missed: {}, events: [], devs: [], miss: 0, extra: 0, leak: 0, raf: 0, lastBar: -1, calData: [] };
+$('rPhones').checked = store.get('phones', false);
+$('rPhones').onchange = e => store.set('phones', e.target.checked);
+function rPats() { $('rPats').innerHTML = PATTERNS.map(p => `<button class="chip ${p === R.pat ? 'on' : ''}" data-p="${p.id}">${esc(p.name)}</button>`).join(''); }
+const countLabels = L => Array.from({ length: L }, (_, i) => i % 2 ? 'ו' : String(i / 2 + 1));
+function rLane() {
+  const L = R.pat.p.length, lab = countLabels(L);
+  $('rLane').style.gridTemplateColumns = `repeat(${L},minmax(0,1fr))`;
+  $('rLane').innerHTML = R.pat.p.split('').map((c, i) => `<div class="slot ${c === '-' ? 'rest' : ''}" id="sl${i}"><div class="cnt">${lab[i]}</div><div class="ar">${c === 'D' ? '↓' : c === 'U' ? '↑' : '·'}</div><span class="tick"></span></div>`).join('') + '<div class="cursor" id="rCur" style="display:none"></div>';
+}
+$('rPats').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; R.pat = PATTERNS.find(p => p.id === b.dataset.p); if (R.running) rStop(); rPats(); rLane(); };
+function setBpm(v) { R.bpm = Math.max(40, Math.min(160, v)); $('rBpm').value = R.bpm; $('rBpmO').textContent = R.bpm; }
+$('rBpm').oninput = e => { setBpm(+e.target.value); if (R.running) rStop(); };
+$('rMinus').onclick = () => { setBpm(R.bpm - 5); if (R.running) rStop(); };
+$('rPlus').onclick = () => { setBpm(R.bpm + 5); if (R.running) rStop(); };
+const eighth = () => 60 / R.bpm / 2;
+function rMsg(t, cls = '') { const m = $('rMsg'); m.textContent = t; m.className = 'msg ' + cls; }
+function rStop() {
+  R.running = false; R.cal = false; Metro.stop(); cancelAnimationFrame(R.raf); AE.handler = null;
+  $('rStart').textContent = 'התחל'; $('rStart').classList.remove('live'); $('rCal').textContent = 'כיול השהיה';
+  const cur = $('rCur'); if (cur) cur.style.display = 'none';
+  const ci = $('rCI'); if (ci) ci.remove();
+}
+async function rBegin(cal) {
+  if (!(await startMic(!$('rPhones').checked))) return;
+  R.running = true; R.cal = cal; R.hits = {}; R.missed = {}; R.events = []; R.devs = []; R.miss = 0; R.extra = 0; R.leak = 0; R.lastBar = -1; R.sumBar = 1; R.lastSlot = -1; R.calData = [];
+  rLane(); rStats();
+  const L = cal ? 8 : R.pat.p.length, beats = L / 2;
+  Metro.start(cal ? 60 : R.bpm, 2, beats, cal || $('rClick').checked);
+  $('rCur').style.display = cal ? 'none' : 'block';
+  if (cal) { $('rCal').textContent = 'עצור כיול'; rMsg('כיול: נגן מכה אחת חזקה בדיוק על כל קליק, 8 פעמים (אחרי 4 קליקים ראשונים של ספירה).'); }
+  else { $('rStart').textContent = 'עצור'; $('rStart').classList.add('live'); rMsg('ספירה… התחל לנגן בתיבה הבאה'); }
+  AE.handler = { onOnset: rOnset };
+  R.raf = requestAnimationFrame(rLoop);
+}
+$('rStart').onclick = () => R.running && !R.cal ? rStop() : (rStop(), rBegin(false));
+$('rCal').onclick = () => R.running && R.cal ? rStop() : (rStop(), rBegin(true));
+function rOnset(idx) {
+  const raw = idxTime(idx);
+  if (R.cal) {
+    const beat = 1, k = Math.floor((raw - Metro.t0) / beat); if (k < 4) return;
+    let d = raw - (Metro.t0 + k * beat); if (d > 0.7) d -= beat;
+    R.calData.push(d); rMsg(`כיול: ${R.calData.length}/8`);
+    if (R.calData.length >= 8) {
+      const s = R.calData.slice().sort((a, b) => a - b), med = s[s.length >> 1];
+      const spread = s[6] - s[1];
+      rStop();
+      if (med < -0.05 || med > 0.45 || spread > 0.12) { rMsg('הכיול לא יצא עקבי. נסה שוב, מכה חזקה וקצרה על כל קליק.', 'bad'); return; }
+      AE.lat = Math.max(0, med); store.set('lat', AE.lat);
+      rMsg(`כויל: השהיה ${Math.round(AE.lat * 1000)} מ"ש. עכשיו התזמון מדויק יותר.`, 'ok');
+    }
+    return;
+  }
+  const L = R.pat.p.length, e8 = eighth(), pos = (raw - latency() - Metro.t0) / e8;
+  if (pos < L - 0.5) { if (Math.abs(pos - Math.round(pos)) < 0.15 && Math.round(pos) % 2 === 0) R.leak++; return; }
+  const n0 = Math.round(pos); let best = null;
+  for (const n of [n0, n0 - 1, n0 + 1]) {
+    if (R.pat.p[n % L] === '-' || R.hits[n] !== undefined || Math.abs(pos - n) > 0.75) continue;
+    if (best === null || Math.abs(pos - n) < Math.abs(pos - best)) best = n;
+  }
+  if (best === null) { R.extra++; R.events.push('x'); rFlash(n0 % L, 'var(--bad)', 0); rStats(); return; }
+  const dev = (pos - best) * e8 * 1000;
+  R.hits[best] = dev; R.devs.push(dev); if (R.devs.length > 24) R.devs.shift();
+  R.events.push(Math.abs(dev) <= thrOk() ? 'g' : 'b'); if (R.events.length > 40) R.events.shift();
+  rFlash(best % L, devColor(dev), dev / (e8 * 1000));
+  rStats();
+}
+const thrGreat = () => Math.min(35, eighth() * 1000 * 0.12), thrOk = () => Math.min(70, eighth() * 1000 * 0.25);
+const devColor = d => Math.abs(d) <= thrGreat() ? 'var(--ok)' : Math.abs(d) <= thrOk() ? 'var(--warn)' : 'var(--bad)';
+function rFlash(slot, col, frac) {
+  const el = $('sl' + slot); if (!el) return;
+  let m = el.querySelector('.mark'); if (!m) { m = document.createElement('span'); m.className = 'mark'; el.appendChild(m); }
+  m.style.border = ''; m.style.background = col; m.style.left = (50 + Math.max(-48, Math.min(48, frac * 100))) + '%';
+}
+function rStats() {
+  const ev = R.events, g = ev.filter(e => e === 'g').length;
+  $('rOn').textContent = ev.length ? Math.round(100 * g / ev.length) + '%' : '–';
+  $('rMiss').textContent = R.miss; $('rExtra').textContent = R.extra;
+  if (R.devs.length >= 4) { const mean = R.devs.reduce((a, b) => a + b, 0) / R.devs.length; $('rTend').textContent = mean > 18 ? `מאחר ${Math.round(mean)} מ"ש` : mean < -18 ? `ממהר ${Math.round(-mean)} מ"ש` : 'יציב'; }
+  else $('rTend').textContent = '–';
+  $('rDevs').innerHTML = R.devs.map(d => { const h = Math.min(50, Math.abs(d) / 120 * 50); return `<i><b style="height:${Math.max(3, h)}%;background:${devColor(d)};top:${d > 0 ? 50 - h : 50}%"></b></i>`; }).join('');
+}
+function rLoop() {
+  if (!R.running) return;
+  R.raf = requestAnimationFrame(rLoop);
+  if (R.cal) return;
+  const L = R.pat.p.length, e8 = eighth(), now = AE.ctx.currentTime - outLat(), pos = (now - Metro.t0) / e8;
+  if (pos < 0) return;
+  const bar = Math.floor(pos / L), inBar = pos - bar * L;
+  $('rCur').style.left = `calc(${(inBar + 0.5) / L * 100}% - 1px)`;
+  document.querySelectorAll('#rLane .slot').forEach((s, i) => s.classList.toggle('now', i === Math.floor(inBar + 0.5) % L));
+  let ci = $('rCI');
+  if (bar === 0) {
+    if (!ci) { ci = document.createElement('div'); ci.className = 'ci'; ci.id = 'rCI'; $('rLane').appendChild(ci); }
+    ci.textContent = String(Math.floor(inBar / 2) + 1);
+  } else if (ci) ci.remove();
+  if (bar !== R.lastBar) {
+    if (bar === 1 && R.leak >= 2) rMsg('המיקרופון שומע את הקליק. שים אוזניות (וסמן "יש לי אוזניות") או הנמך את הרמקול.', 'bad');
+    else if (bar === 1) rMsg('נגן!');
+    R.lastBar = bar;
+  }
+  // misses: wait until a late hit could no longer arrive
+  const lagS = 0.8 + (latency() - outLat() + 0.06) / e8;
+  for (let n = Math.max(L, Math.floor(pos - lagS - 3)); n < pos - lagS; n++) {
+    if (R.pat.p[n % L] === '-' || R.hits[n] !== undefined || R.missed[n]) continue;
+    R.missed[n] = 1; R.miss++; R.events.push('m'); if (R.events.length > 40) R.events.shift();
+    if (Math.floor(n / L) === bar || n % L > inBar) { rFlash(n % L, 'transparent', 0); $('sl' + (n % L)).querySelector('.mark').style.border = '2px solid var(--bad)'; }
+    rStats();
+  }
+  while (pos > (R.sumBar + 1) * L + lagS + 0.1) { rBarSummary(R.sumBar); R.sumBar++; }
+  // clear the old mark as the cursor arrives at each slot
+  const abs = Math.floor(pos + 0.5);
+  if (abs !== R.lastSlot) {
+    R.lastSlot = abs;
+    const mk = $('sl' + (abs % L)) && $('sl' + (abs % L)).querySelector('.mark');
+    if (mk && R.hits[abs] === undefined && !R.missed[abs]) mk.remove();
+  }
+}
+function rBarSummary(b) {
+  const L = R.pat.p.length, lab = countLabels(L), probs = [];
+  for (let i = 0; i < L; i++) {
+    const n = b * L + i, c = R.pat.p[i]; if (c === '-') continue;
+    const arrow = c === 'D' ? '↓' : '↑';
+    if (R.missed[n]) probs.push(`פספסת את ${arrow} ב-"${lab[i]}"`);
+    else if (R.hits[n] !== undefined && Math.abs(R.hits[n]) > thrOk()) probs.push(`"${lab[i]}" ${R.hits[n] < 0 ? 'מוקדם' : 'מאוחר'} ב-${Math.round(Math.abs(R.hits[n]))} מ"ש`);
+  }
+  if (!probs.length) rMsg('תיבה נקייה! ' + (R.events.length > 30 && R.events.filter(e => e === 'g').length > 34 ? 'אפשר להאיץ ב-5.' : ''), 'ok');
+  else rMsg(probs.slice(0, 2).join(' · '), 'bad');
+}
+VIEWS.rhythm = {
+  enter(p) {
+    if (p) { if (p.pat) R.pat = PATTERNS.find(x => x.id === p.pat); if (p.bpm) setBpm(p.bpm); }
+    rPats(); rLane(); rStats(); setBpm(R.bpm);
+  },
+  leave() { rStop(); }
+};
+
+// ---------------- PICKING ----------------
+const PK = { ex: PICKS[0], i: 0, listening: false, busy: false, err: 0, first: 0, total: 0, missedThis: false, rounds: 0, times: [], doneIdx: new Set(), errIdx: null };
+const fingerOf = s => s >= 4 ? 'p' : s === 3 ? 'i' : s === 2 ? 'm' : 'a';
+function pkMidi(n) { return DSP.OPEN[6 - n[0]] + n[1]; }
+function pkTab() {
+  const seq = PK.ex.seq, cw = 40, W = 40 + seq.length * cw, rowH = 24, top = 18;
+  let s = `<svg class="tab" width="${W}" height="${top + 6 * rowH + 26}" viewBox="0 0 ${W} ${top + 6 * rowH + 26}">`;
+  for (let r = 0; r < 6; r++) {
+    const y = top + r * rowH;
+    s += `<line x1="28" x2="${W - 6}" y1="${y}" y2="${y}" style="stroke:var(--nickel)" stroke-width="${1 + r * 0.35}"/><text x="10" y="${y + 5}" font-size="13" style="fill:var(--mute)">${'eBGDAE'[r]}</text>`;
+  }
+  if (PK.i < seq.length) s += `<rect x="${40 + PK.i * cw - 4}" y="2" width="${cw - 4}" height="${6 * rowH + 2}" rx="8" style="fill:color-mix(in srgb,var(--btn) 18%,transparent)"/>`;
+  seq.forEach((n, k) => {
+    const x = 40 + k * cw + cw / 2 - 6, y = top + (n[0] - 1) * rowH;
+    const col = k === PK.errIdx ? 'var(--bad)' : PK.doneIdx.has(k) ? 'var(--ok)' : k === PK.i ? 'var(--btn)' : 'var(--card)';
+    const ink = (k === PK.errIdx || PK.doneIdx.has(k) || k === PK.i) ? (k === PK.i && !PK.doneIdx.has(k) && k !== PK.errIdx ? 'var(--btnInk)' : '#fff') : 'var(--ink)';
+    s += `<circle cx="${x}" cy="${y}" r="11" style="fill:${col};stroke:var(--line)"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-weight="700" style="fill:${ink}">${n[1]}</text>`;
+    if (PK.ex.fs) s += `<text x="${x}" y="${top + 6 * rowH + 14}" text-anchor="middle" font-size="13" style="fill:var(--mute)">${fingerOf(n[0])}</text>`;
+  });
+  $('pTab').innerHTML = s + '</svg>';
+  const w = $('pTabW'); w.scrollLeft = Math.max(0, 40 + PK.i * cw - w.clientWidth / 3);
+  $('pHold').textContent = PK.ex.hold ? `החזק ביד שמאל את האקורד ${PK.ex.hold}, ופרוט מיתר אחד בכל פעם.` : PK.ex.id === 'chrom' ? 'אצבע אחת לכל סריג: 1-2-3-4. השאר אצבעות קרובות למיתרים.' : PK.ex.id === 'ode' ? 'המספרים הם סריגים. רק מיתרים 1 ו-2.' : 'כל המיתרים פתוחים, בלי יד שמאל.';
+}
+function pkStats() {
+  $('pErr').textContent = PK.err; $('pRounds').textContent = PK.rounds;
+  $('pFirst').textContent = PK.total ? Math.round(100 * PK.first / PK.total) + '%' : '–';
+  const t = PK.times.slice(-12), iv = []; for (let i = 1; i < t.length; i++) iv.push(t[i] - t[i - 1]);
+  if (iv.length >= 4) { const mean = iv.reduce((a, b) => a + b, 0) / iv.length, sd = Math.sqrt(iv.reduce((a, b) => a + (b - mean) ** 2, 0) / iv.length); $('pEven').textContent = Math.max(0, Math.round(100 - 100 * sd / mean)) + '%'; }
+  else $('pEven').textContent = '–';
+}
+function pkMsg(t, cls = '') { const m = $('pMsg'); m.textContent = t; m.className = 'msg ' + cls; }
+function pkReset() { PK.i = 0; PK.doneIdx = new Set(); PK.errIdx = null; PK.missedThis = false; pkTab(); }
+$('pEx').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; PK.ex = PICKS.find(p => p.id === b.dataset.x); PK.err = PK.first = PK.total = PK.rounds = 0; PK.times = []; pkChips(); pkReset(); pkStats(); pkMsg(PK.listening ? 'נגן את התו המסומן' : 'לחץ "הקשב לי" ונגן את התו הראשון'); };
+function pkChips() { $('pEx').innerHTML = PICKS.map(p => `<button class="chip ${p === PK.ex ? 'on' : ''}" data-x="${p.id}">${esc(p.name)}</button>`).join(''); }
+$('pReset').onclick = () => { pkReset(); pkMsg('מההתחלה. נגן את התו המסומן'); };
+$('pPlay').onclick = () => { const dt = PK.ex.id === 'ode' ? 0.45 : 0.32; playNotes(PK.ex.seq.map((n, k) => ({ m: pkMidi(n), t: k * dt })), PK.ex.seq.length * dt); };
+function pkListenUI() { const b = $('pListen'); b.classList.toggle('live', PK.listening); b.querySelector('span').textContent = PK.listening ? 'מקשיב… (עצור)' : 'הקשב לי'; }
+function where(m, s) { const f = m - DSP.OPEN[6 - s]; return f >= 0 && f <= 12 ? `(על מיתר ${s} זה סריג ${f})` : ''; }
+$('pListen').onclick = async () => {
+  if (PK.listening) { PK.listening = false; AE.handler = null; pkListenUI(); return; }
+  if (!(await startMic(false))) return;
+  PK.listening = true; pkListenUI(); pkMsg('נגן את התו המסומן');
+  AE.handler = { onOnset: idx => {
+    if (PK.busy) return; PK.busy = true;
+    waitFor(idx + 0.2 * AE.sr, () => {
+      PK.busy = false;
+      if (curView !== 'picking' || PK.i >= PK.ex.seq.length) return;
+      const pre = getSamples(idx - 0.1 * AE.sr, 0.095 * AE.sr), post = getSamples(idx + 0.01 * AE.sr, 0.16 * AE.sr);
+      if (!pre || !post) return;
+      const note = PK.ex.seq[PK.i], target = pkMidi(note);
+      const r = DSP.analyzePluck(pre, post, AE.sr, target);
+      const yb = getSamples(idx + 0.04 * AE.sr, 4096), y = yb ? DSP.yin(yb, AE.sr, 70, 1100, 0.12) : { freq: 0 };
+      const ym = y.freq && y.clarity > 0.85 ? Math.round(DSP.ftom(y.freq)) : null;
+      const ok = r.match || (ym !== null && DSP.pc(ym) === DSP.pc(target) && Math.abs(ym - target) <= 12);
+      if (ok) {
+        PK.total++; if (!PK.missedThis) PK.first++;
+        PK.doneIdx.add(PK.i); PK.errIdx = null; PK.missedThis = false; PK.times.push(idxTime(idx)); PK.i++;
+        if (PK.i >= PK.ex.seq.length) {
+          PK.rounds++; pkMsg('סבב הושלם! ממשיכים מההתחלה', 'ok');
+          setTimeout(() => { if (curView === 'picking') { pkReset(); } }, 900);
+        } else pkMsg('נכון', 'ok');
+      } else {
+        const heard = r.heard !== null ? r.heard : ym;
+        PK.err++; PK.missedThis = true; PK.errIdx = PK.i;
+        pkMsg(heard !== null ? `שמעתי ${N(heard)} ${where(heard, note[0])}. צריך ${N(target)}: מיתר ${note[0]}, ${note[1] ? 'סריג ' + note[1] : 'פתוח'}` : `לא בטוח מה שמעתי. צריך מיתר ${note[0]}, ${note[1] ? 'סריג ' + note[1] : 'פתוח'}`, 'bad');
+      }
+      pkTab(); pkStats();
+    });
+  } };
+};
+VIEWS.picking = {
+  enter(p) { if (p && p.ex) { PK.ex = PICKS.find(x => x.id === p.ex); PK.err = PK.first = PK.total = PK.rounds = 0; PK.times = []; } PK.listening = false; pkListenUI(); pkChips(); pkReset(); pkStats(); },
+  leave() { PK.listening = false; PK.busy = false; }
+};
+
+// ---------------- CHANGES ----------------
+const CG = { prog: PROGS[1], per: 4, bpm: 60, running: false, bars: {}, raf: 0, last: -1, fb: null, shown: null };
+function cgChips() {
+  $('cProg').innerHTML = PROGS.map(p => `<button class="chip ${p === CG.prog ? 'on' : ''}" data-g="${p.id}">${p.ch.join(' → ')}</button>`).join('');
+  $('cBeatsPer').innerHTML = [2, 4, 8].map(n => `<button class="chip ${n === CG.per ? 'on' : ''}" data-n="${n}">${n}</button>`).join('');
+}
+function cgSetBpm(v) { CG.bpm = Math.max(40, Math.min(120, v)); $('cBpm').value = CG.bpm; $('cBpmO').textContent = CG.bpm; }
+$('cProg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; CG.prog = PROGS.find(p => p.id === b.dataset.g); cgStop(); cgChips(); cgIdle(); };
+$('cBeatsPer').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; CG.per = +b.dataset.n; cgStop(); cgChips(); cgIdle(); };
+$('cBpm').oninput = e => { cgSetBpm(+e.target.value); cgStop(); };
+$('cMinus').onclick = () => { cgSetBpm(CG.bpm - 5); cgStop(); };
+$('cPlus').onclick = () => { cgSetBpm(CG.bpm + 5); cgStop(); };
+const barDur = () => CG.per * 60 / CG.bpm;
+function cgMsg(t, cls = '') { const m = $('cMsg'); m.textContent = t; m.className = 'msg ' + cls; }
+function cgShow(name, nextName, fb) {
+  $('cNow').textContent = name; $('cNext').textContent = nextName;
+  const key = name + (fb ? fb.id : '');
+  if (CG.shown !== key) { $('cDiag').innerHTML = chordSVG(name, fb); CG.shown = key; }
+}
+function cgIdle() { const ch = CG.prog.ch; cgShow(ch[0], ch[1 % ch.length], null); $('cBeats').innerHTML = Array.from({ length: CG.per }, () => '<i></i>').join(''); $('cStrip').innerHTML = ''; cgStats(); }
+function cgStop() { CG.running = false; Metro.stop(); cancelAnimationFrame(CG.raf); AE.handler = null; $('cStart').textContent = 'התחל'; $('cStart').classList.remove('live'); }
+function cgStats() {
+  const b = Object.values(CG.bars).filter(x => x.done);
+  $('cClean').textContent = b.length ? Math.round(100 * b.filter(x => x.clean).length / b.length) + '%' : '–';
+  const t = b.filter(x => x.off !== null);
+  $('cOnTime').textContent = b.length ? Math.round(100 * t.filter(x => Math.abs(x.off) < 150).length / b.length) + '%' : '–';
+  const last = Object.keys(CG.bars).map(Number).sort((a, b) => a - b).slice(-10);
+  $('cStrip').innerHTML = last.map(k => { const x = CG.bars[k]; if (!x.done) return ''; const col = x.off === null ? 'var(--bad)' : !x.clean ? 'var(--bad)' : Math.abs(x.off) < 150 ? 'var(--ok)' : 'var(--warn)'; return `<span style="background:${col}">${esc(x.chord)}</span>`; }).join('');
+}
+$('cStart').onclick = async () => {
+  if (CG.running) { cgStop(); return; }
+  if (!(await startMic(!$('rPhones').checked))) return;
+  CG.running = true; CG.bars = {}; CG.last = -1; CG.fb = null;
+  $('cStart').textContent = 'עצור'; $('cStart').classList.add('live');
+  Metro.start(CG.bpm, 1, CG.per, true);
+  cgMsg('ספירה… פרוט בתחילת התיבה הבאה');
+  AE.handler = { onOnset: cgOnset };
+  CG.raf = requestAnimationFrame(cgLoop);
+};
+function cgOnset(idx) {
+  const t = idxTime(idx) - latency(), bd = barDur(), pos = (t - Metro.t0) / bd;
+  const bar = Math.floor(pos + 0.25 / bd) - 1; if (bar < 0) return;
+  const ch = CG.prog.ch[bar % CG.prog.ch.length];
+  const b = CG.bars[bar] || (CG.bars[bar] = { chord: ch, off: null, clean: false, done: false, tried: 0 });
+  if (b.off === null) b.off = (pos - 1 - bar) * bd * 1000;
+  if (b.tried >= 2) return; b.tried++;
+  const win = Math.min(0.5, 60 / CG.bpm - 0.08);
+  waitFor(idx + (win + 0.06) * AE.sr, () => {
+    const x = getSamples(idx + 0.05 * AE.sr, win * AE.sr); if (!x || !CG.running) return;
+    const r = DSP.analyzeChord(x, AE.sr, { frets: CH[ch].f }); if (!r.loud) return;
+    r.id = idx; if (r.clean) b.clean = true;
+    CG.fb = { bar, r };
+    const f = chordFeedback(r, ch);
+    if (f.cls === 'ok') cgMsg(Math.abs(b.off) > 150 ? `${ch} נקי, אבל ${b.off > 0 ? 'מאחר' : 'מוקדם'} ב-${Math.round(Math.abs(b.off))} מ"ש. ${b.off > 0 ? 'התחל להזיז את האצבעות כבר בפעמה האחרונה.' : ''}` : `${ch} נקי ובזמן!`, Math.abs(b.off) > 150 ? '' : 'ok');
+    else cgMsg(f.items[0] || f.title, 'bad');
+  });
+}
+function cgLoop() {
+  if (!CG.running) return;
+  CG.raf = requestAnimationFrame(cgLoop);
+  const bd = barDur(), now = AE.ctx.currentTime - outLat(), pos = (now - Metro.t0) / bd;
+  if (pos < 0) return;
+  const bar = Math.floor(pos) - 1, beat = Math.floor((pos - Math.floor(pos)) * CG.per), ch = CG.prog.ch;
+  $('cBeats').innerHTML = Array.from({ length: CG.per }, (_, i) => `<i class="${i === beat ? 'on' : ''}"></i>`).join('');
+  if (bar < 0) { cgShow(ch[0], ch[1 % ch.length], null); $('cNow').textContent = String(beat + 1); return; }
+  const cur = ch[bar % ch.length], nxt = ch[(bar + 1) % ch.length];
+  cgShow(cur, nxt, CG.fb && CG.fb.bar === bar ? CG.fb.r : null);
+  if (bar !== CG.last) {
+    for (let k = Math.max(0, CG.last); k < bar; k++) { const b = CG.bars[k] || (CG.bars[k] = { chord: ch[k % ch.length], off: null, clean: false, tried: 0 }); b.done = true; if (b.off === null) cgMsg(`לא שמעתי את ${b.chord}. פרוט בתחילת כל תיבה.`, 'bad'); }
+    CG.last = bar; cgStats();
+  }
+}
+VIEWS.changes = {
+  enter(p) {
+    if (p) { if (p.prog) CG.prog = PROGS.find(x => x.id === p.prog); if (p.bpm) CG.bpm = p.bpm; if (p.per) CG.per = p.per; }
+    cgSetBpm(CG.bpm); cgChips(); cgIdle(); cgMsg('לחץ התחל. תיבה ראשונה היא ספירה.');
+  },
+  leave() { cgStop(); }
+};
+
+addEventListener('hashchange', route);
+if (!window.isSecureContext && location.protocol !== 'file:') micWarn('<b>המיקרופון עובד רק בכתובת https.</b> פתח את הקובץ דרך https או מהמחשב.');
+route();
+}
+</script>
+</body>
+</html>
