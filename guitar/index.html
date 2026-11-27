@@ -126,11 +126,57 @@ nav a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;
 nav a.on{color:var(--ink);font-weight:700}
 nav a.on svg{stroke:var(--wood2)}
 @media (prefers-color-scheme:dark){nav a.on svg{stroke:#e9b48f}}
+/* guides */
+details.guide{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0}
+details.guide>summary{list-style:none;padding:14px 16px;font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px;min-height:56px}
+details.guide>summary::-webkit-details-marker{display:none}
+details.guide>summary .gi{flex:none;width:30px;height:30px;border-radius:9px;background:var(--btn);color:var(--btnInk);display:grid;place-items:center;font-size:17px}
+details.guide>summary::after{content:"+";margin-inline-start:auto;font-size:24px;font-weight:500;color:var(--mute)}
+details.guide[open]>summary::after{content:"−"}
+.gbody{padding:0 16px 16px}
+.gsec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.gbody h4{margin:0 0 6px;font-size:17px}
+.gbody p{margin:6px 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin:10px 0}
+.figs.one{grid-template-columns:minmax(0,1fr)}
+figure.ill{margin:0;background:var(--chip);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center}
+figure.ill svg{width:100%;max-width:320px;height:auto;display:block}
+figure.ill figcaption{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.45}
+.steps{margin:6px 0;padding-inline-start:22px}.steps li{margin:5px 0}
+.trans{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:12px;align-items:center;margin:12px 0}
+@media(max-width:420px){.trans{grid-template-columns:minmax(0,1fr)}.trans figure{max-width:220px;margin:0 auto}}
+.ill text{font-family:Rubik,Arial,sans-serif}
+.ill .skin{fill:light-dark(#f2d2b8,#c7987a);stroke:var(--ink);stroke-width:2}
+.ill .wd{fill:var(--board)}.ill .hs{fill:light-dark(#6b3f2c,#5b3727)}.figs.one figure.ill svg{max-width:520px}.ill .wd2{fill:light-dark(#7a4b35,#5b3727)}
+.ill .st{stroke:var(--nickel)}.ill .stm{stroke:var(--nickel);stroke-dasharray:4 5;opacity:.6}
+.ill .fwf{fill:light-dark(#c9b9a3,#9d8d78)}.ill .sd{fill:light-dark(#e3e6ea,#d7dbe0)}
+.ill .fr{stroke:var(--line)}.ill .nutc{fill:#efe6d8}.ill .nutc2{fill:var(--ink)}
+.ill .tx{fill:var(--ink);font-size:14px;font-weight:700}.ill .tm{fill:var(--mute);font-size:13px}
+.ill .num{fill:var(--wood2)}.ill .numT{fill:var(--mute)}.ill .anch{stroke:var(--ok);stroke-width:4}
+.ill .nt{fill:#fff;font-size:14px;font-weight:700;text-anchor:middle}.ill .nt2{fill:var(--ink);font-size:17px;font-weight:700;text-anchor:middle}
+.ill .okc{fill:var(--ok)}.ill .badc{fill:var(--bad)}
+.ill .okr{fill:none;stroke:var(--ok);stroke-width:2.5}.ill .badr{fill:none;stroke:var(--bad);stroke-width:2.5}
+.ill .ghost{fill:none;stroke:var(--bad);stroke-width:2;stroke-dasharray:5 4}
+.ill .fing{fill:none;stroke:var(--ink);stroke-width:18;stroke-linecap:round}.ill .fingi{fill:none;stroke:light-dark(#f2d2b8,#c7987a);stroke-width:14;stroke-linecap:round}
+.ill .pick{fill:#e8a33d;stroke:var(--ink);stroke-width:2}
+.ill .arw{stroke:var(--bad);stroke-width:3.5;fill:none}.ill .arwT{stroke:var(--bad);stroke-width:3}
+.ill .arwM{stroke:var(--mute);stroke-width:3;fill:none}.ill .arwG{stroke:var(--mute);stroke-width:2.5;stroke-dasharray:5 5;opacity:.8}
+.ill .arwOk{stroke:var(--ok);stroke-width:3.5}
+.ill .wave{fill:none;stroke:var(--line);stroke-width:12;stroke-linecap:round}
+.ill .xk{stroke:var(--ink);stroke-width:2;fill:none}.ill .mk2{fill:none;stroke:var(--ink);stroke-width:2}
+.ill .from{fill:var(--card);stroke:var(--mute);stroke-width:2;stroke-dasharray:4 3}
+.ill .post{fill:var(--nickel)}.ill .btnk{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.mk-r{fill:var(--bad)}.mk-m{fill:var(--mute)}.mk-g{fill:var(--ok)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(min-width:900px){nav{max-width:760px;margin:0 auto;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ahR" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-r" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahM" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-m" d="M0 0L10 5L0 10z"/></marker>
+<marker id="ahG" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="mk-g" d="M0 0L10 5L0 10z"/></marker>
+</defs></svg>
 <header>
   <h1>אימון גיטרה</h1>
   <button class="mic" id="micBtn" aria-label="מיקרופון"><span class="dot"></span><span id="micTx">הפעל מיקרופון</span><span class="meter"><i id="lvl"></i></span></button>
@@ -184,6 +230,15 @@ nav a.on svg{stroke:var(--wood2)}
     <div class="strbtns ltr" id="tStrings"></div>
     <p class="hint">לחיצה על מיתר משמיעה את הצליל הנכון ונועלת את הכיוון עליו. לחיצה שנייה מחזירה לזיהוי אוטומטי.</p>
   </div>
+<details class="guide"><summary><span class="gi">?</span>איך מכוונים</summary><div class="gbody"><div class="figs one" id="gTFigs"></div>
+<ol class="steps">
+<li>לחץ על המיתר במסך כדי לשמוע את הצליל הנכון.</li>
+<li>פרוט את המיתר ותן לו לצלצל.</li>
+<li>תוך כדי שהמיתר מצלצל, סובב את המפתח שלו רבע סיבוב והסתכל על המחוג. אם המחוג זז לכיוון הלא נכון, סובב לצד השני.</li>
+<li>תמיד מכוונים מלמטה למעלה: אם המיתר גבוה, שחרר אותו מעט מתחת לצליל והדק בחזרה. כך הוא נשאר מכוון זמן רב יותר.</li>
+<li>אחרי כל ששת המיתרים, עבור עליהם שוב. שינוי מתח במיתר אחד מזיז מעט את האחרים.</li>
+</ol>
+<p class="hint">מיתר 6 הוא העבה ביותר (E נמוך), הקרוב לפנים שלך כשאתה מחזיק את הגיטרה. מיתר 1 הוא הדק ביותר (E גבוה).</p></div></details>
 </section>
 
 <!-- CHORDS -->
@@ -202,6 +257,28 @@ nav a.on svg{stroke:var(--wood2)}
     <div class="stat"><div><small>נקיים ברצף</small><span id="chStreak">0</span></div><div><small>נקיים היום</small><span id="chClean">0</span></div></div>
   </div>
   <div class="card"><h3>טיפ לאקורד</h3><p id="chTip" style="margin:0"></p></div>
+<details class="guide"><summary><span class="gi">?</span>איך מנגנים: אצבעות, פריטה וקצב</summary><div class="gbody"><div id="gChDyn"></div>
+<div class="gsec"><h4>יד שמאל: איך לוחצים</h4><div class="figs" id="gChFigs"></div>
+<ul class="steps">
+<li>לוחצים בקצות האצבעות, לא בכריות. ציפורניים קצרות עוזרות.</li>
+<li>האגודל באמצע גב הצוואר, לא עוטף אותו מלמעלה. כף היד לא נוגעת בצוואר.</li>
+<li>לוחצים רק חזק מספיק כדי שהצליל יהיה נקי. יותר מזה מעייף ולא עוזר.</li>
+<li>בדיקה: פרוט כל מיתר בנפרד, לאט. מיתר שלא נשמע הוא אות לאצבע שנוגעת בו או לא לוחצת מספיק.</li>
+<li>כאב קל בקצות האצבעות בשבועות הראשונים הוא נורמלי. הוא עובר כשהעור מתקשה.</li>
+</ul></div>
+<div class="gsec"><h4>יד ימין: איך פורטים</h4><div class="figs" id="gChFigs2"></div>
+<ul class="steps">
+<li>התנועה באה מפרק כף היד, כמו לנער טיפות מהיד, ולא מהמרפק.</li>
+<li>מתחילים לפרוט מהמיתר הראשון של האקורד, לא תמיד ממיתר 6 (ראה את החץ בתרשים למעלה).</li>
+<li>אפשר גם בלי מפרט: מכה למטה עם גב הציפורן של האצבע המורה, ולמעלה עם הכרית של האגודל.</li>
+</ul></div>
+<div class="gsec"><h4>באיזה קצב לתרגל אקורד חדש</h4>
+<ol class="steps">
+<li>הנח את האצבעות ופרוט מיתר אחרי מיתר, לאט, עד שכולם נשמעים.</li>
+<li>הרם את כל האצבעות מעט מעל המיתרים והנח אותן שוב, יחד. 10 פעמים. כך היד לומדת את הצורה.</li>
+<li>פרוט 4 מכות למטה ב-60 BPM (מסך המקצב, תבנית "רבעים למטה").</li>
+<li>כשיש 5 פריטות נקיות ברצף, עבור למסך ההחלפות ושלב את האקורד עם אקורד שכבר אתה מכיר.</li>
+</ol></div></div></details>
   <p class="hint">מיתרים שהצליל שלהם כפול באוקטבה (למשל מי גבוה ונמוך) קשה להפריד באוזן של מכשיר. במקרים כאלה האפליקציה בודקת בעיקר את המיתרים שאפשר לזהות בוודאות.</p>
 </section>
 
@@ -224,6 +301,23 @@ nav a.on svg{stroke:var(--wood2)}
     <p class="hint" style="margin:4px 0 0">כל פס הוא מכה: למעלה = מאחר, למטה = מקדים. ירוק בזמן, כתום קרוב, אדום רחוק.</p>
   </div>
   <p class="hint">האפליקציה בודקת תזמון. היא לא יודעת להבדיל בין מכה למטה ולמעלה, את זה תבדוק בעצמך.</p>
+<details class="guide"><summary><span class="gi">?</span>איך פורטים בקצב</summary><div class="gbody"><div id="gRDyn"></div>
+<div class="gsec"><h4>היד היא מטוטלת</h4>
+<p>יד ימין זזה למטה ולמעלה כל הזמן, בקצב קבוע: למטה על כל פעמה (1, 2, 3, 4) ולמעלה על כל "ו" שביניהן. כדי ליצור תבנית לא עוצרים את היד. פשוט מחליטים מתי היא נוגעת במיתרים ומתי עוברת באוויר. כך הקצב נשאר יציב גם בתבניות מסובכות.</p></div>
+<div class="gsec"><h4>איך סופרים</h4>
+<p>סופרים בקול "אחת-ו-שתיים-ו-שלוש-ו-ארבע-ו". המספרים נופלים על הקליק, וה"ו" באמצע בין הקליקים. בהתחלה ספור בקול תוך כדי נגינה. זה מרגיש מוזר, וזה עובד.</p></div>
+<div class="gsec"><h4>יד ימין</h4><div class="figs one" id="gRStrum"></div>
+<ul class="steps">
+<li>אחיזה רפויה במפרט, ותנועה מפרק כף היד.</li>
+<li>כדי להתרכז רק בקצב, הנח את יד שמאל קלות על המיתרים כך שיושתקו. תשמע "צ'יק" במקום אקורד.</li>
+<li>שמור על אותה עוצמה במכות למטה ולמעלה. אחר כך אפשר להדגיש את 1 ו-3.</li>
+</ul></div>
+<div class="gsec"><h4>מתי להאיץ</h4>
+<ol class="steps">
+<li>התחל בקצב שבו אתה מגיע ל-80% "בזמן" ומעלה.</li>
+<li>כשיש 80% לאורך שתי דקות, העלה ב-5 BPM.</li>
+<li>אם יורדים מתחת ל-60%, חזור 10 BPM אחורה. איטי ונקי עדיף על מהיר ומבולגן.</li>
+</ol></div></div></details>
 </section>
 
 <!-- PICKING -->
@@ -242,6 +336,20 @@ nav a.on svg{stroke:var(--wood2)}
     </div>
     <div class="stat"><div><small>נכון בניסיון ראשון</small><span id="pFirst">–</span></div><div><small>טעויות</small><span id="pErr">0</span></div><div><small>סבבים</small><span id="pRounds">0</span></div><div><small>אחידות קצב</small><span id="pEven">–</span></div></div>
   </div>
+<details class="guide"><summary><span class="gi">?</span>איך פורטים באצבעות</summary><div class="gbody"><div id="gPDyn"></div>
+<div class="gsec"><h4>אצבע לכל מיתר</h4><div class="figs one" id="gPFigs"></div>
+<ul class="steps">
+<li>יד ימין מרחפת מעל המיתרים, שורש כף היד מעט מעל הגשר. אפשר להניח את הזרת קלות על גוף הגיטרה ליציבות.</li>
+<li>האגודל מעט שמאלה מהאצבעות, כך שהם לא מתנגשים.</li>
+<li>האצבעות פורטות מהמפרק האמצעי, בתנועה קטנה לתוך כף היד. לא "מרימים" את המיתר החוצה.</li>
+<li>לפני כל תו אפשר להניח את האצבע על המיתר ואז לפרוט. כך פוגעים במיתר הנכון.</li>
+</ul></div>
+<div class="gsec"><h4>באיזה קצב</h4>
+<ol class="steps">
+<li>התחל לאט מספיק כדי לא לטעות. האפליקציה מחכה לך, אין לחץ.</li>
+<li>כשה"נכון בניסיון ראשון" מעל 90%, נסה לנגן ברצף ובאחידות.</li>
+<li>כשה"אחידות קצב" מעל 80%, נגן מהר יותר. אפשר גם להפעיל מטרונום במסך המקצב ולנגן תו על כל קליק.</li>
+</ol></div></div></details>
   <div class="card"><h3>אצבעות יד ימין</h3><p style="margin:0" class="hint"><b class="ltr">p</b> אגודל (מיתרים 6–4), <b class="ltr">i</b> אצבע (מיתר 3), <b class="ltr">m</b> אמה (מיתר 2), <b class="ltr">a</b> קמיצה (מיתר 1). במנגינות ובתרגיל האצבעות אפשר להשתמש במפרט.</p></div>
 </section>
 
@@ -263,6 +371,22 @@ nav a.on svg{stroke:var(--wood2)}
     <div class="strip" id="cStrip"></div>
     <div class="stat"><div><small>אקורדים נקיים</small><span id="cClean">–</span></div><div><small>החלפות בזמן</small><span id="cOnTime">–</span></div></div>
   </div>
+<details class="guide"><summary><span class="gi">?</span>איך מחליפים אקורדים</summary><div class="gbody"><div id="gCDyn"></div>
+<div class="gsec"><h4>הטכניקה</h4>
+<ul class="steps">
+<li>מרימים את כל האצבעות יחד, כצורה אחת, ומניחים אותן יחד. לא אצבע אחרי אצבע.</li>
+<li>אצבע עוגן: אם אצבע נמצאת באותו מקום בשני האקורדים, לא מרימים אותה. אם היא על אותו מיתר, מחליקים אותה.</li>
+<li>מסתכלים על הצורה הבאה עוד לפני שמזיזים. הראש מוביל את היד.</li>
+<li>מתחילים לזוז בפעמה האחרונה של התיבה. מותר שבמכה האחרונה יישמעו מיתרים פתוחים: העיקר לא לעצור את הקצב.</li>
+</ul></div>
+<div class="gsec"><h4>תרגיל דקה</h4>
+<p>בלי מטרונום ובלי לפרוט: החלף הלוך-חזור בין שני אקורדים במשך דקה, וספור כמה החלפות עשית. 30 בדקה זה טוב, 60 מצוין. רשום את המספר ונסה לשפר מחר.</p></div>
+<div class="gsec"><h4>באיזה קצב</h4>
+<ol class="steps">
+<li>התחל ב-50–60 BPM, 4 פעמות לאקורד, מכה אחת בתחילת כל תיבה.</li>
+<li>כשיש 90% נקי ובזמן, פרוט 4 רבעים בכל תיבה.</li>
+<li>אחר כך עבור ל-2 פעמות לאקורד, או העלה ב-5 BPM.</li>
+</ol></div></div></details>
 </section>
 </main>
 
@@ -848,6 +972,7 @@ function chordRender() {
   $('chName').textContent = C.cur; $('chHe').textContent = CH[C.cur].he; $('chTip').textContent = CH[C.cur].tip;
   $('chDiag').innerHTML = chordSVG(C.cur, C.fb);
   $('chStreak').textContent = C.streak; $('chClean').textContent = C.clean;
+  gChord();
 }
 $('chChips').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; C.cur = b.dataset.c; store.set('chord', C.cur); C.fb = null; C.streak = 0; $('chRes').className = 'result'; $('chRes').innerHTML = '<b>מוכן?</b>הנח אצבעות ופרוט לאט, מיתר אחרי מיתר.'; chordRender(); };
 $('chPlay').onclick = () => playNotes(strumNotes(C.cur), 0.3);
@@ -886,6 +1011,7 @@ function rLane() {
   const L = R.pat.p.length, lab = countLabels(L);
   $('rLane').style.gridTemplateColumns = `repeat(${L},minmax(0,1fr))`;
   $('rLane').innerHTML = R.pat.p.split('').map((c, i) => `<div class="slot ${c === '-' ? 'rest' : ''}" id="sl${i}"><div class="cnt">${lab[i]}</div><div class="ar">${c === 'D' ? '↓' : c === 'U' ? '↑' : '·'}</div><span class="tick"></span></div>`).join('') + '<div class="cursor" id="rCur" style="display:none"></div>';
+  gRhythm();
 }
 $('rPats').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; R.pat = PATTERNS.find(p => p.id === b.dataset.p); if (R.running) rStop(); rPats(); rLane(); };
 function setBpm(v) { R.bpm = Math.max(40, Math.min(160, v)); $('rBpm').value = R.bpm; $('rBpmO').textContent = R.bpm; }
@@ -1047,7 +1173,7 @@ function pkStats() {
 function pkMsg(t, cls = '') { const m = $('pMsg'); m.textContent = t; m.className = 'msg ' + cls; }
 function pkReset() { PK.i = 0; PK.doneIdx = new Set(); PK.errIdx = null; PK.missedThis = false; pkTab(); }
 $('pEx').onclick = e => { const b = e.target.closest('[data-x]'); if (!b) return; PK.ex = PICKS.find(p => p.id === b.dataset.x); PK.err = PK.first = PK.total = PK.rounds = 0; PK.times = []; pkChips(); pkReset(); pkStats(); pkMsg(PK.listening ? 'נגן את התו המסומן' : 'לחץ "הקשב לי" ונגן את התו הראשון'); };
-function pkChips() { $('pEx').innerHTML = PICKS.map(p => `<button class="chip ${p === PK.ex ? 'on' : ''}" data-x="${p.id}">${esc(p.name)}</button>`).join(''); }
+function pkChips() { $('pEx').innerHTML = PICKS.map(p => `<button class="chip ${p === PK.ex ? 'on' : ''}" data-x="${p.id}">${esc(p.name)}</button>`).join(''); gPick(); }
 $('pReset').onclick = () => { pkReset(); pkMsg('מההתחלה. נגן את התו המסומן'); };
 $('pPlay').onclick = () => { const dt = PK.ex.id === 'ode' ? 0.45 : 0.32; playNotes(PK.ex.seq.map((n, k) => ({ m: pkMidi(n), t: k * dt })), PK.ex.seq.length * dt); };
 function pkListenUI() { const b = $('pListen'); b.classList.toggle('live', PK.listening); b.querySelector('span').textContent = PK.listening ? 'מקשיב… (עצור)' : 'הקשב לי'; }
@@ -1094,6 +1220,7 @@ const CG = { prog: PROGS[1], per: 4, bpm: 60, running: false, bars: {}, raf: 0, 
 function cgChips() {
   $('cProg').innerHTML = PROGS.map(p => `<button class="chip ${p === CG.prog ? 'on' : ''}" data-g="${p.id}">${p.ch.join(' → ')}</button>`).join('');
   $('cBeatsPer').innerHTML = [2, 4, 8].map(n => `<button class="chip ${n === CG.per ? 'on' : ''}" data-n="${n}">${n}</button>`).join('');
+  gChanges();
 }
 function cgSetBpm(v) { CG.bpm = Math.max(40, Math.min(120, v)); $('cBpm').value = CG.bpm; $('cBpmO').textContent = CG.bpm; }
 $('cProg').onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; CG.prog = PROGS.find(p => p.id === b.dataset.g); cgStop(); cgChips(); cgIdle(); };
@@ -1169,6 +1296,200 @@ VIEWS.changes = {
   leave() { cgStop(); }
 };
 
+// ---------------- GUIDES (illustrated how-to) ----------------
+const FNAME = ['', 'אצבע 1 (מורה)', 'אצבע 2 (אמה)', 'אצבע 3 (קמיצה)', 'אצבע 4 (זרת)'];
+const svgWrap = (vb, inner, label) => `<svg viewBox="${vb}" role="img" aria-label="${esc(label)}">${inner}</svg>`;
+const fig = (svg, cap) => `<figure class="ill">${svg}<figcaption>${cap}</figcaption></figure>`;
+const lis = arr => arr.map(t => `<li>${t}</li>`).join('');
+
+function handSVG() {
+  const F = [[46, 62, 80, '4'], [80, 34, 108, '3'], [114, 24, 118, '2'], [148, 40, 102, '1']];
+  let s = F.map(([x, y, h]) => `<rect class="skin" x="${x}" y="${y}" width="28" height="${h}" rx="14"/>`).join('');
+  s += `<rect class="skin" x="176" y="104" width="28" height="86" rx="14" transform="rotate(32 190 190)"/>`;
+  s += `<rect class="skin" x="40" y="118" width="144" height="96" rx="36"/>`;
+  s += F.map(([x, y, , n]) => `<circle class="num" cx="${x + 14}" cy="${y + 18}" r="12"/><text class="nt" x="${x + 14}" y="${y + 23}">${n}</text>`).join('');
+  s += `<circle class="numT" cx="226" cy="130" r="12"/><text class="nt" x="226" y="135">T</text>`;
+  return svgWrap('0 0 250 222', s, 'מספור אצבעות יד שמאל');
+}
+function pressSVG() {
+  let s = `<rect class="wd" x="0" y="104" width="280" height="24" rx="3"/>`;
+  s += `<rect class="fwf" x="40" y="93" width="7" height="13" rx="2"/><rect class="fwf" x="214" y="93" width="7" height="13" rx="2"/>`;
+  s += `<line class="st" x1="0" x2="280" y1="97" y2="97" stroke-width="2.5"/>`;
+  s += `<path class="ghost" d="M100 8 C 122 40 136 50 136 92 L 120 94 C 116 56 100 44 84 8 Z"/>`;
+  s += `<path class="skin" d="M164 4 C 200 36 210 48 210 92 L 194 94 C 190 56 172 44 148 4 Z"/>`;
+  s += `<circle class="okc" cx="244" cy="58" r="13"/><path d="M238 58l4 5 8-10" stroke="#fff" stroke-width="2.5" fill="none"/>`;
+  s += `<circle class="badc" cx="70" cy="58" r="13"/><path d="M65 53l10 10M75 53l-10 10" stroke="#fff" stroke-width="2.5"/>`;
+  s += `<text class="tm" x="122" y="148" text-anchor="middle">באמצע: זמזום</text><text class="tm" x="204" y="148" text-anchor="middle">צמוד לפס</text>`;
+  return svgWrap('0 0 280 156', s, 'איפה לוחצים על המיתר');
+}
+function endSVG() {
+  const half = (ox, ok) => {
+    const sx = k => ox + 18 + k * 17.6, tipX = sx(3), nx = sx(4);
+    let s = `<path class="wd2" d="M${ox + 10} 74 Q ${ox + 10} 136 ${ox + 62} 136 Q ${ox + 114} 136 ${ox + 114} 74 Z"/><rect class="wd" x="${ox + 8}" y="66" width="108" height="10" rx="2"/>`;
+    for (let k = 0; k < 6; k++) s += `<circle class="sd" cx="${sx(k)}" cy="62" r="3.5"/>`;
+    s += `<ellipse class="skin" cx="${ox + 62}" cy="146" rx="18" ry="10"/>`;
+    const d = ok ? `M${ox - 2} 30 C ${ox + 20} -2 ${tipX} 4 ${tipX} 55` : `M${ox + 6} 22 L ${tipX + 20} 57`;
+    s += `<path class="fing" d="${d}"/><path class="fingi" d="${d}"/>`;
+    s += `<circle class="${ok ? 'okr' : 'badr'}" cx="${nx}" cy="62" r="8"/>`;
+    s += `<text class="tx" x="${ox + 62}" y="176" text-anchor="middle">${ok ? 'מקושתת ✓' : 'שטוחה ✗'}</text>`;
+    return s;
+  };
+  return svgWrap('0 0 280 184', half(16, true) + half(152, false), 'אצבע מקושתת מול אצבע שטוחה');
+}
+function pickSVG() {
+  let s = `<path class="skin" d="M10 70 C 70 46 150 52 178 96 C 186 110 172 124 156 116 C 132 92 84 88 14 104 Z"/>`;
+  s += `<path class="pick" d="M104 84 Q 130 76 156 84 Q 158 92 152 100 L 134 136 Q 130 142 126 136 L 108 100 Q 102 92 104 84 Z"/>`;
+  s += `<rect class="skin" x="92" y="56" width="84" height="34" rx="17"/>`;
+  s += `<text class="tm" x="130" y="162" text-anchor="middle">רק החוד בולט, 2–3 מ"מ</text>`;
+  s += `<text class="tm" x="134" y="44" text-anchor="middle">אגודל</text><text class="tm" x="40" y="124" text-anchor="middle">צד האצבע</text>`;
+  return svgWrap('0 0 260 170', s, 'אחיזת מפרט');
+}
+function strumSVG(name) {
+  const c = CH[name], first = c.f.findIndex(f => f >= 0);
+  let s = '';
+  for (let k = 0; k < 6; k++) {
+    const y = 24 + k * 26, muted = c.f[k] < 0;
+    s += `<line x1="64" x2="250" y1="${y}" y2="${y}" class="${muted ? 'stm' : 'st'}" stroke-width="${3.2 - k * 0.4}"/>`;
+    s += `<text class="tm" x="20" y="${y + 5}" text-anchor="middle">${6 - k}</text><text class="tm" x="44" y="${y + 5}" text-anchor="middle">${STR_NAME[k]}</text>`;
+    if (muted) s += `<path class="xk" d="M262 ${y - 6}l12 12M274 ${y - 6}l-12 12"/>`;
+  }
+  const y1 = 24 + first * 26 - 12, y2 = 24 + 5 * 26 + 12;
+  s += `<line class="arw" x1="150" x2="150" y1="${y1}" y2="${y2}" marker-end="url(#ahR)"/>`;
+  s += `<line class="arwM" x1="205" x2="205" y1="${y2}" y2="${24 + 2 * 26 - 8}" marker-end="url(#ahM)"/>`;
+  return svgWrap('0 0 290 180', s, `טווח הפריטה של ${name}`);
+}
+function motionSVG(p) {
+  const L = p.p.length, W = 20 + L * 56, lab = countLabels(L);
+  let wave = '', ar = '';
+  for (let i = 0; i < L; i++) {
+    const x = 20 + i * 56 + 28, down = i % 2 === 0, y0 = down ? 34 : 126, y1 = down ? 126 : 34, hit = p.p[i] !== '-';
+    wave += (i === 0 ? `M${x - 28} ${y0}` : '') + ` C ${x - 6} ${y0} ${x + 6} ${y1} ${x + 28} ${y1}`;
+    ar += `<line class="${hit ? 'arw' : 'arwG'}" x1="${x}" x2="${x}" y1="${down ? 44 : 116}" y2="${down ? 108 : 52}" marker-end="url(#${hit ? 'ahR' : 'ahM'})"/>`;
+    ar += `<text class="${i % 2 ? 'tm' : 'tx'}" x="${x}" y="156" text-anchor="middle" style="font-size:22px">${lab[i]}</text>`;
+  }
+  return svgWrap(`0 0 ${W} 164`, `<path class="wave" d="${wave}"/>` + ar, 'תנועת היד בתבנית');
+}
+function pimaSVG() {
+  let s = '';
+  for (let k = 0; k < 6; k++) { const y = 28 + k * 26; s += `<line class="st" x1="54" x2="290" y1="${y}" y2="${y}" stroke-width="${3.2 - k * 0.4}"/><text class="tm" x="22" y="${y + 5}" text-anchor="middle">${6 - k}</text>`; }
+  s += `<rect class="skin" x="84" y="14" width="40" height="80" rx="20"/><text class="nt2" x="104" y="60">p</text>`;
+  s += `<line class="arw" x1="146" x2="146" y1="26" y2="84" marker-end="url(#ahR)"/>`;
+  [['i', 3], ['m', 2], ['a', 1]].forEach(([l, st], j) => { const y = 28 + (6 - st) * 26, x = 186 + j * 36; s += `<circle class="skin" cx="${x}" cy="${y}" r="15"/><text class="nt2" x="${x}" y="${y + 6}">${l}</text>`; });
+  s += `<line class="arwOk" x1="286" x2="286" y1="186" y2="118" marker-end="url(#ahG)"/>`;
+  return svgWrap('0 0 300 196', s, 'אצבעות יד ימין בפריטה');
+}
+function headSVG() {
+  let s = `<path class="hs" d="M66 252 L66 232 C 56 170 46 100 54 34 Q 110 6 166 34 C 174 100 164 170 154 232 L154 252 Z"/>`;
+  s += `<rect class="nutc" x="64" y="228" width="92" height="8" rx="2"/>`;
+  const posts = [[74, 196], [74, 140], [74, 84], [146, 84], [146, 140], [146, 196]];
+  posts.forEach(([px, py], k) => {
+    const nx = 72 + k * 15.2, left = k < 3, bx = left ? 28 : 192;
+    s += `<line class="st" x1="${nx}" y1="232" x2="${px}" y2="${py}" stroke-width="${2.6 - k * 0.3}"/>`;
+    s += `<rect class="post" x="${left ? bx : px}" y="${py - 3}" width="${left ? px - bx : bx - px}" height="6"/><circle class="post" cx="${px}" cy="${py}" r="5"/>`;
+    s += `<ellipse class="btnk" cx="${bx}" cy="${py}" rx="17" ry="12"/><text class="tx" x="${bx}" y="${py + 5}" text-anchor="middle">${6 - k}</text>`;
+  });
+  s += `<path class="arw" d="M10 214 A 20 20 0 0 0 46 214" marker-end="url(#ahR)"/>`;
+  return svgWrap('0 0 220 262', s, 'ראש הגיטרה ומפתחות הכיוון');
+}
+function fingerPos(name) {
+  const c = CH[name], m = {};
+  c.g.forEach((n, i) => { if (n && c.f[i] > 0) (m[n] = m[n] || []).push({ s: 6 - i, i, f: c.f[i] }); });
+  return m;
+}
+const samePos = (a, b) => a && b && a.i === b.i && a.f === b.f;
+function transSVG(a, b) {
+  const x0 = 34, dx = 28, y0 = 46, dy = 36, A = fingerPos(a), B = fingerPos(b), cB = CH[b];
+  let s = '';
+  for (let k = 1; k <= 4; k++) s += `<line class="fr" x1="${x0}" x2="${x0 + 5 * dx}" y1="${y0 + k * dy}" y2="${y0 + k * dy}" stroke-width="2"/>`;
+  for (let i = 0; i < 6; i++) s += `<line class="st" x1="${x0 + i * dx}" x2="${x0 + i * dx}" y1="${y0}" y2="${y0 + 4 * dy}" stroke-width="${2.6 - i * 0.3}"/>`;
+  s += `<rect class="nutc2" x="${x0 - 2}" y="${y0 - 5}" width="${5 * dx + 4}" height="6" rx="2"/>`;
+  cB.f.forEach((f, i) => { const x = x0 + i * dx; if (f < 0) s += `<path class="xk" d="M${x - 5} ${y0 - 24}l10 10M${x + 5} ${y0 - 24}l-10 10"/>`; else if (f === 0) s += `<circle class="mk2" cx="${x}" cy="${y0 - 19}" r="5"/>`; });
+  const P = p => [x0 + p.i * dx, y0 + (p.f - 0.5) * dy];
+  for (let n = 1; n <= 4; n++) { const pa = A[n] && A[n][0], pb = B[n] && B[n][0]; if (pa && !samePos(pa, pb)) { const [x, y] = P(pa); s += `<circle class="from" cx="${x}" cy="${y}" r="11"/><text class="tm" x="${x}" y="${y + 4}" text-anchor="middle">${n}</text>`; } }
+  for (let n = 1; n <= 4; n++) {
+    const pa = A[n] && A[n][0], pb = B[n] && B[n][0];
+    if (pa && pb && !samePos(pa, pb)) {
+      const [x1, y1] = P(pa), [x2, y2] = P(pb), d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+      s += `<line class="arwT" x1="${x1 + ux * 12}" y1="${y1 + uy * 12}" x2="${x2 - ux * 17}" y2="${y2 - uy * 17}" marker-end="url(#ahR)"/>`;
+    }
+  }
+  if (B[1] && B[1].length > 1) { const xs = B[1].map(p => P(p)[0]), y = P(B[1][0])[1]; s += `<rect class="num" x="${Math.min(...xs) - 12}" y="${y - 12}" width="${Math.max(...xs) - Math.min(...xs) + 24}" height="24" rx="12"/>`; }
+  for (let n = 1; n <= 4; n++) (B[n] || []).forEach((pb, j) => {
+    const [x, y] = P(pb), anchor = samePos(A[n] && A[n][0], pb);
+    if (j === 0 || !B[1] || n !== 1) s += `<circle class="num${anchor ? ' anch' : ''}" cx="${x}" cy="${y}" r="12"/><text class="nt" x="${x}" y="${y + 5}">${n}</text>`;
+  });
+  return svgWrap(`0 0 ${x0 * 2 + 5 * dx} ${y0 + 4 * dy + 12}`, s, `מעבר מ-${a} ל-${b}`);
+}
+function transText(a, b) {
+  const A = fingerPos(a), B = fingerPos(b), out = [];
+  for (let n = 1; n <= 4; n++) {
+    const pa = A[n] && A[n][0], pb = B[n] && B[n][0], fn = FNAME[n];
+    if (pa && pb) {
+      if (samePos(pa, pb)) out.push(`<b>${fn}</b> נשארת במקום. זו אצבע עוגן: לא מרימים אותה.`);
+      else if (pa.s === pb.s) out.push(`<b>${fn}</b> מחליקה לאורך מיתר ${pa.s}, מסריג ${pa.f} לסריג ${pb.f}. לא מרימים, רק מרפים מעט את הלחץ.`);
+      else if (pa.f === pb.f) out.push(`<b>${fn}</b> עוברת ממיתר ${pa.s} למיתר ${pb.s}, באותו סריג (${pb.f}).`);
+      else out.push(`<b>${fn}</b> עוברת ממיתר ${pa.s} סריג ${pa.f} אל מיתר ${pb.s} סריג ${pb.f}.`);
+    } else if (pb) out.push(`<b>${fn}</b> נכנסת: מיתר ${pb.s}, סריג ${pb.f}${B[n].length > 1 ? ` (ושוכבת גם על מיתר ${B[n].slice(1).map(p => p.s).join(', ')})` : ''}.`);
+    else if (pa) out.push(`<b>${fn}</b> משתחררת.`);
+  }
+  const fa = 6 - CH[a].f.findIndex(f => f >= 0), fb = 6 - CH[b].f.findIndex(f => f >= 0);
+  if (fa !== fb) out.push(`ב-<span class="ltr">${b}</span> מתחילים לפרוט ממיתר ${fb} (ב-<span class="ltr">${a}</span> ממיתר ${fa}).`);
+  return out;
+}
+
+// ---- dynamic parts ----
+const PAT_INFO = {
+  q: { d: 'מכה אחת למטה על כל פעמה: 1, 2, 3, 4. בין המכות היד עולה באוויר בלי לגעת במיתרים. זה הבסיס לכל התבניות.', t0: 60, t1: 90 },
+  e: { d: 'למטה על כל פעמה ולמעלה על כל "ו". היד זזה כמו מטוטלת ולא עוצרת. המכה למעלה קלה יותר ותופסת בעיקר את המיתרים הדקים.', t0: 60, t1: 100 },
+  ddu: { d: 'למטה על 1. למטה-למעלה על 2-ו. למטה על 3. למטה-למעלה על 4-ו. ב"ו" של 1 ושל 3 היד עולה באוויר.', t0: 60, t1: 90 },
+  pop: { d: 'למטה, למטה-למעלה, (באוויר), למעלה-למטה-למעלה. הסוד: ב-3 היד יורדת באוויר בלי לגעת, וממשיכה מיד למכה למעלה ב"ו" של 3. ספור בקול: "1, 2-ו, -ו, 4-ו".', t0: 60, t1: 100 },
+  off: { d: 'רק מכות למעלה, קצרות וחדות, על ה"ו". על הפעמות היד יורדת באוויר. זה הגרוב של רגאיי וסקא.', t0: 60, t1: 110 },
+  waltz: { d: 'שלוש פעמות בתיבה. למטה על 1, ואז למטה-למעלה על 2-ו ועל 3-ו. ההדגשה על 1: פרוט אותו מעט חזק יותר.', t0: 60, t1: 100 }
+};
+const PICK_INFO = {
+  open: 'כל המיתרים פתוחים: יד שמאל נחה. האגודל פורט את מיתרים 6, 5, 4, ואצבעות i, m, a את מיתרים 3, 2, 1. עולים ויורדים, תו אחרי תו. התחל בתו לשנייה בערך, והעיקר שיהיה אחיד.',
+  am: 'החזק Am ביד שמאל לאורך כל התרגיל. האגודל פורט את הבס (מיתר 5), ואחריו i, m, a ובחזרה m, i. תן לכל המיתרים להמשיך לצלצל. זה נשמע כמו פתיחה של בלדה.',
+  em: 'החזק Em. האגודל על מיתר 6 ואחר כך על מיתר 4, ואז i, m, a ובחזרה. המיתרים צריכים להמשיך לצלצל, אז אל תרים את יד שמאל.',
+  c: 'החזק C. הבס הוא מיתר 5 (לא 6!). האגודל על מיתר 5, ואז i, m, a ובחזרה m, i. שים לב שאצבע 3 לא נוגעת במיתר 4.',
+  g: 'בס מתחלף, הבסיס לסגנון טראוויס: האגודל קופץ בין מיתר 6 למיתר 4, ואחר כך בין 5 ל-4, וביניהם i ו-m על מיתרים 3 ו-2. האגודל שומר על דופק קבוע כמו מטרונום.',
+  chrom: 'אצבע אחת לכל סריג: אצבע 1 לסריג 1, אצבע 2 לסריג 2, וכך הלאה. נגן עם מפרט, למטה-למעלה לסירוגין. שמור על האצבעות קרובות למיתרים. התרגיל בונה כוח ועצמאות לאצבעות.',
+  ode: 'בטהובן, על מיתרים 1 ו-2 בלבד. סריג 1 = אצבע 1, סריג 3 = אצבע 3. נגן עם מפרט, מכה למטה על כל תו, או עם i ו-m לסירוגין.'
+};
+function gChord() {
+  const c = CH[C.cur], first = 6 - c.f.findIndex(f => f >= 0), cnt = c.f.filter(f => f >= 0).length, fp = fingerPos(C.cur);
+  const steps = Object.keys(fp).map(Number).sort((a, b) => fp[b][0].s - fp[a][0].s).map(n => {
+    const p = fp[n];
+    return p.length > 1 ? `<b>${FNAME[n]}</b> שוכבת על מיתרים ${p.map(q => q.s).join(' ו-')}, בסריג ${p[0].f} (בר קטן). גלגל אותה מעט על הצד.` : `<b>${FNAME[n]}</b> על מיתר ${p[0].s}, סריג ${p[0].f}.`;
+  });
+  const open = c.f.map((f, i) => f === 0 ? 6 - i : null).filter(x => x);
+  if (open.length) steps.push(`מיתרים ${open.join(', ')} פתוחים: ודא ששום אצבע לא נוגעת בהם.`);
+  steps.push(`פורטים ${cnt} מיתרים, ממיתר ${first} עד מיתר 1.`);
+  $('gChDyn').innerHTML = `<h4><span class="ltr">${esc(C.cur)}</span>: צעד אחר צעד</h4><p class="hint" style="margin:0 0 4px">מניחים את האצבעות לפי הסדר, מהמיתר העבה לדק:</p><ol class="steps">${lis(steps)}</ol>
+    <div class="figs">${fig(strumSVG(C.cur), `חץ אדום: מכה למטה, ממיתר ${first} עד 1. חץ אפור: מכה למעלה, בעיקר 3–4 המיתרים הדקים.${cnt < 6 ? ' ✕ = לא פורטים.' : ''}`)}</div>`;
+}
+function gRhythm() {
+  const p = R.pat, inf = PAT_INFO[p.id];
+  $('gRDyn').innerHTML = `<h4>${esc(p.name)}</h4><div class="figs one">${fig(motionSVG(p), 'היד זזה כל הזמן: למטה על הפעמה, למעלה על ה"ו". חץ אדום = פורטים. חץ אפור מקווקו = היד עוברת באוויר בלי לגעת.')}</div>
+    <p>${esc(inf.d)}</p><p class="hint">התחל ב-<b class="ltr">${inf.t0} BPM</b>. יעד: <b class="ltr">${inf.t1} BPM</b>.</p>`;
+}
+function gPick() { $('gPDyn').innerHTML = `<h4>${esc(PK.ex.name)}</h4><p>${esc(PICK_INFO[PK.ex.id])}</p>`; }
+function gChanges() {
+  const ch = CG.prog.ch, pairs = [];
+  for (let i = 0; i < ch.length; i++) { const a = ch[i], b = ch[(i + 1) % ch.length]; if (a !== b && !pairs.some(q => q[0] === a && q[1] === b)) pairs.push([a, b]); }
+  $('gCDyn').innerHTML = `<h4>המעברים ב-<span class="ltr">${ch.join(' → ')}</span></h4><p class="hint" style="margin:0">עיגול מקווקו = איפה האצבע הייתה. עיגול מלא = לאן היא עוברת. מסגרת ירוקה = אצבע עוגן שלא זזה.</p>` +
+    pairs.map(([a, b]) => `<div class="trans"><figure class="ill">${transSVG(a, b)}<figcaption class="ltr"><b>${a} → ${b}</b></figcaption></figure><ul class="steps">${lis(transText(a, b))}</ul></div>`).join('');
+}
+function initGuides() {
+  $('gTFigs').innerHTML = fig(headSVG(), 'ברוב הגיטרות האקוסטיות שלושה מפתחות בכל צד, ומספר המיתר מסומן על כל מפתח. בגיטרה עם כל המפתחות בצד אחד: עקוב אחרי המיתר עד המפתח שלו.');
+  $('gChFigs').innerHTML = fig(handSVG(), 'המספרים בתרשימי האקורדים הם אצבעות: 1 מורה, 2 אמה, 3 קמיצה, 4 זרת. האגודל (T) נשאר מאחורי הצוואר.') +
+    fig(pressSVG(), 'לוחצים בקצה האצבע, צמוד לפס הסריג (מהצד הקרוב לראש הגיטרה). באמצע המשבצת צריך ללחוץ חזק יותר, ונשמע זמזום.') +
+    fig(endSVG(), 'מבט מהצד: האצבע מקושתת ונוחתת אנכית על המיתר, כך שהמיתר הסמוך נשאר חופשי. אצבע שטוחה משתיקה אותו. האגודל באמצע גב הצוואר.');
+  $('gChFigs2').innerHTML = fig(pickSVG(), 'המפרט בין האגודל לצד האצבע המורה, בזווית ישרה. אחיזה רפויה: המפרט אמור לזוז מעט כשהוא פוגע במיתרים.');
+  $('gPFigs').innerHTML = fig(pimaSVG(), 'האגודל (p) דוחף כלפי מטה, לכיוון הרצפה, על מיתרים 6–4. האצבעות i, m, a מושכות כלפי מעלה, לתוך כף היד, על מיתרים 3, 2, 1.');
+  $('gRStrum').innerHTML = fig(strumSVG('Em'), 'מכה למטה עוברת על כל מיתרי האקורד. מכה למעלה קלה יותר, וזה בסדר אם היא תופסת רק 3–4 מיתרים דקים.');
+}
+
+initGuides();
 addEventListener('hashchange', route);
 if (!window.isSecureContext && location.protocol !== 'file:') micWarn('<b>המיקרופון עובד רק בכתובת https.</b> פתח את הקובץ דרך https או מהמחשב.');
 route();
